@@ -28,7 +28,7 @@ For the installer, run `scripts/package-windows-installer.py --kbm --artifact-ro
 
 The in-app update button opens this fork's release page for manual downloads. The Windows installers are unsigned.
 
-The Default NR v2 portable edition seeds `runtime_local/user-data-2.0.0/qml-preferences.v1.json` with `{"ps5ControlScheme":"default"}` in the new package and ships the compact controller card at its root. Existing preference files retain their saved scheme and mouse gains.
+The Default NR v3 portable edition seeds `runtime_local/user-data-2.0.0/qml-preferences.v1.json` with `{"ps5ControlScheme":"default","fullscreenFrameStats":false}` and ships the compact controller card at its root. Existing preference files retain their saved scheme and mouse gains.
 
 ## Test the GTA VI control schemes
 

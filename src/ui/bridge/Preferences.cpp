@@ -598,19 +598,24 @@ namespace {
 const QVariantMap& shortcutDefaults() {
     // Screenshot was Ctrl+S before 2026-10-27; saved custom keys are kept.
     static const QVariantMap d{{"playPause", "Space"}, {"fullscreen", "F"}, {"lock", "Ctrl+L"},
-                               {"hold", "V"}, {"screenshot", "F7"}, {"record", "F8"}, {"replay", "F9"}, {"fullscreenStats", "F10"}, {"toggleMode", "Tab"}};
+                               {"hold", "V"}, {"screenshot", "F7"}, {"record", "F8"}, {"replay", "F9"}, {"fullscreenStats", QString()}, {"toggleMode", "Tab"}};
     return d;
+}
+bool conflictsWithPs5Release(const QString& action, const QString& sequence) {
+    return action == QLatin1String("fullscreenStats") &&
+           sequence.trimmed().compare(QLatin1String("F10"), Qt::CaseInsensitive) == 0;
 }
 }
 QVariantMap QmlPlayerBridge::shortcuts() const {
     QVariantMap out = shortcutDefaults();
     const auto custom = impl_->prefs.value("shortcuts").toMap();
     QStringList taken;
-    for (auto it = custom.begin(); it != custom.end(); ++it)
-        if (out.contains(it.key())) {
-            out[it.key()] = it.value();
-            taken << it.value().toString();
-        }
+    for (auto it = custom.begin(); it != custom.end(); ++it) {
+        const QString binding = it.value().toString();
+        if (!out.contains(it.key()) || conflictsWithPs5Release(it.key(), binding)) continue;
+        out[it.key()] = it.value();
+        taken << binding;
+    }
     // A default added later (F7/F8) may be a key the user already gave another
     // action: that action keeps it and the new one stays unbound until set.
     for (auto it = out.begin(); it != out.end(); ++it)
@@ -642,7 +647,9 @@ bool QmlPlayerBridge::setShortcut(const QString& action, const QString& sequence
     // Keys the shell already owns cannot be taken over.
     static const QStringList reserved{"Esc", "F11", "Home", "Left", "Right", "Up", "Down", "Ctrl+O", "Ctrl+E",
                                       "B", "Z", "X", "T", "Y", "Shift+Z", "Shift+X", "Alt+Return"};
-    if (reserved.contains(text)) { emit notice(tr("%1 已被固定功能占用").arg(text), true); return false; }
+    if (reserved.contains(text) || conflictsWithPs5Release(action, text)) {
+        emit notice(tr("%1 已被固定功能占用").arg(text), true); return false;
+    }
     const auto current = shortcuts();
     for (auto it = current.begin(); it != current.end(); ++it)
         if (it.key() != action && it.value().toString() == text) {

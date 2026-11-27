@@ -13756,6 +13756,19 @@
    "ru": "Скопируйте идентификатор учетной записи PSN с веб-сайта в поле сопряжения, а затем введите 8-значный код сопряжения консоли."
   },
   {
+   "zh": "在视频上显示提交 FPS 和 1% Low。",
+   "src": "qml/SettingsPage.qml",
+   "zh-TW": "在影片上顯示提交 FPS 和 1% Low。",
+   "en": "Show submitted FPS and 1% low on the video.",
+   "ja": "映像に送信 FPS と 1% Low を表示します。",
+   "ko": "영상에 제출 FPS와 1% Low를 표시합니다.",
+   "es": "Muestra los FPS enviados y el 1% bajo sobre el vídeo.",
+   "fr": "Affiche les FPS soumis et le 1% low sur la vidéo.",
+   "de": "Zeigt übermittelte FPS und 1% Low im Video an.",
+   "pt-BR": "Mostra os FPS enviados e o 1% low no vídeo.",
+   "ru": "Показывает число отправленных кадров в секунду и 1% Low поверх видео."
+  },
+  {
    "zh": "在视频上显示提交 FPS 和 1% Low。全屏时按 %1 切换。",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "在影片上顯示提交 FPS 和 1% Low。全螢幕時按 %1 切換。",

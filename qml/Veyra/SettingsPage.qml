@@ -1032,7 +1032,9 @@ VPage {
                         }
                         VRow {
                             label: qsTr("全屏帧率")
-                            hint: qsTr("在视频上显示提交 FPS 和 1% Low。全屏时按 %1 切换。").arg(veyra.shortcuts.fullscreenStats || qsTr("快捷键"))
+                            hint: veyra.shortcuts.fullscreenStats
+                                  ? qsTr("在视频上显示提交 FPS 和 1% Low。全屏时按 %1 切换。").arg(veyra.shortcuts.fullscreenStats)
+                                  : qsTr("在视频上显示提交 FPS 和 1% Low。")
                             VSwitch {
                                 objectName: "fullscreen-frame-stats"
                                 checked: !!veyra.preferences.fullscreenFrameStats
