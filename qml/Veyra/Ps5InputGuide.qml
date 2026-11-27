@@ -13,7 +13,8 @@ Rectangle {
     property string connectionHint: ""
     property bool captured: false
     property bool driving: false
-    property string schemeLabel: ""
+    property var buttons: ({})
+    readonly property string schemeLabel: buttons.defaultScheme ? qsTr("默认（1/3）") : qsTr("经典（2/3）")
     property int throttleGear: 3
     property string calibrationHint: ""
     property bool expanded: false
@@ -135,8 +136,8 @@ Rectangle {
                 Text {
                     id: keys
                     anchors.right: parent.right
-                    width: Math.min(implicitWidth, entry.width * 0.65)
-                    text: entry.modelData[1]
+                    width: Math.min(implicitWidth, entry.width * 0.76)
+                    text: entry.modelData[2] ? entry.modelData[1] + " → " + entry.modelData[2] : entry.modelData[1]
                     horizontalAlignment: Text.AlignRight
                     wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                     color: Theme.t1
@@ -170,7 +171,7 @@ Rectangle {
                 objectName: "ps5-input-guide-mode"
                 Layout.fillWidth: true
                 text: guide.connectionHint || (guide.armed ? qsTr("点击画面接管键鼠") : guide.calibrationHint ||
-                      (guide.expanded && guide.schemeLabel ? guide.modeLabel + " · " + guide.schemeLabel : guide.modeLabel))
+                      (guide.expanded ? guide.modeLabel + " · " + guide.schemeLabel : guide.modeLabel))
                 color: Theme.t1
                 font.family: Theme.fontUi
                 font.pixelSize: 13
@@ -228,12 +229,14 @@ Rectangle {
             visible: guide.expanded && !guide.driving
             Layout.fillWidth: true
             entries: [
-                [qsTr("移动 / 奔跑 / 蹲下"), "WASD / Shift / Ctrl"],
-                [qsTr("跳跃攀爬 / 近战格挡闪避"), qsTr("空格")],
-                [qsTr("瞄准 / 开火"), qsTr("鼠标右键 / 左键")],
-                [qsTr("掩护 / 互动"), qsTr("Q / F 或 E")],
-                [qsTr("换弹 / 近战"), "R / G"],
-                [qsTr("武器轮盘"), qsTr("长按 Tab + 鼠标")]
+                [qsTr("移动 / 环顾"), qsTr("WASD / 鼠标"), "L / R"],
+                [qsTr("奔跑"), "Shift", guide.buttons.run],
+                [qsTr("蹲下"), "Ctrl", guide.buttons.crouch],
+                [qsTr("跳跃攀爬 / 近战格挡闪避"), qsTr("空格"), guide.buttons.jump],
+                [qsTr("瞄准 / 开火"), qsTr("鼠标右键 / 左键"), "L2 / R2"],
+                [qsTr("掩护 / 互动"), qsTr("Q / F 或 E"), "R1 / △"],
+                [qsTr("换弹 / 近战"), "R / G", guide.buttons.melee],
+                [qsTr("武器轮盘"), qsTr("长按 Tab + 鼠标"), "L1 + R"]
             ].concat(guide.fullscreen ? [
                 [qsTr("瞄准时调倍率 / 换肩"), "滚轮 / ←"],
                 [qsTr("转速 / 低速校准"), "F2 / F3"]
@@ -251,13 +254,15 @@ Rectangle {
                 Layout.alignment: Qt.AlignTop
                 heading: guide.fullscreen ? qsTr("地面与水上") : ""
                 entries: [
-                    [qsTr("油门 / 刹车"), "W / S"],
+                    [qsTr("油门 / 刹车"), "W / S", "R2 / L2"],
                     [qsTr("油门换挡"), "B"],
-                    [qsTr("转向 / 手刹"), qsTr("A/D / 空格")],
-                    [qsTr("离开载具"), "F"]
+                    [qsTr("转向"), "A/D", "L"],
+                    [qsTr("手刹"), qsTr("空格"), guide.buttons.handbrake],
+                    [qsTr("车灯（长按低头）"), guide.buttons.vehicleCtrl ? "Ctrl / X" : "X", guide.buttons.vehicleX],
+                    [qsTr("离开载具"), "F", "△"],
+                    [qsTr("前倾 / 后仰"), guide.buttons.vehicleCtrl ? qsTr("左 Shift / K") : qsTr("左 Shift / 左 Ctrl")]
                 ].concat(guide.fullscreen ? [
-                    [qsTr("前倾 / 后仰"), qsTr("左 Shift / 左 Ctrl")],
-                    [qsTr("喇叭 / 车灯（长按低头）"), "E / X"],
+                    [qsTr("喇叭"), "E / G", "L3"],
                     [qsTr("左灯 / 右灯"), "1 / 3"],
                     [qsTr("电台 / 载具菜单"), qsTr("长按 Q · 滚轮切台")],
                     [qsTr("拔／收枪 · 开火"), qsTr("点按 Tab · 左键")],
@@ -270,10 +275,10 @@ Rectangle {
                 heading: qsTr("飞行")
                 entries: [
                     [qsTr("横滚"), qsTr("小键盘 4/6 · A/D · J/L")],
-                    [qsTr("偏航"), qsTr("小键盘 7/9 · U/O")]
+                    [qsTr("偏航"), qsTr("小键盘 7/9 · U/O"), "□ / ○"]
                 ].concat(guide.fullscreen ? [
                     [qsTr("俯仰"), qsTr("小键盘 8/5 · I/K")],
-                    [qsTr("起落架"), "G"]
+                    [qsTr("起落架"), "G", "L3"]
                 ] : [])
             }
         }
@@ -287,6 +292,7 @@ Rectangle {
                 [qsTr("十字键"), qsTr("方向键 · 滚轮上下")],
                 [qsTr("十字键下 / 右"), qsTr("Z / 长按左 Alt")],
                 [qsTr("暂停 / 触摸板"), "Esc / V"],
+                [qsTr("按下右摇杆"), "C", "R3"],
                 [qsTr("双摇杆按下"), "Caps Lock"],
                 [qsTr("接线"), qsTr("长按 H")]
             ]

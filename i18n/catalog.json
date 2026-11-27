@@ -5266,6 +5266,19 @@
    "ru": "WASAPI конечная точка аудио недоступна; видео продолжается."
   },
   {
+   "zh": "WASD / 鼠标",
+   "src": "qml/Ps5InputGuide.qml",
+   "zh-TW": "WASD / 滑鼠",
+   "en": "WASD / mouse",
+   "ja": "WASD / マウス",
+   "ko": "WASD / 마우스",
+   "es": "WASD / ratón",
+   "fr": "WASD / souris",
+   "de": "WASD / Maus",
+   "pt-BR": "WASD / mouse",
+   "ru": "WASD / мышь"
+  },
+  {
    "zh": "Whisper Turbo · 多语言",
    "src": "qml/LiveTranslationDialog.qml",
    "zh-TW": "Whisper Turbo · 多語言",
@@ -10831,6 +10844,19 @@
    "ru": "Обновить устройства"
   },
   {
+   "zh": "前倾 / 后仰",
+   "src": "qml/Ps5InputGuide.qml",
+   "zh-TW": "前傾 / 後仰",
+   "en": "Lean forward / back",
+   "ja": "前傾 / 後傾",
+   "ko": "앞으로 / 뒤로 기울이기",
+   "es": "Inclinarse adelante / atrás",
+   "fr": "Se pencher en avant / arrière",
+   "de": "Vor- / zurücklehnen",
+   "pt-BR": "Inclinar para frente / trás",
+   "ru": "Наклон вперёд / назад"
+  },
+  {
    "zh": "前往",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "前往",
@@ -13106,6 +13132,19 @@
    "ru": "Проснуться не удалось ({}); убедитесь, что PS5 находится в режиме покоя, а не выключен."
   },
   {
+   "zh": "喇叭",
+   "src": "qml/Ps5InputGuide.qml",
+   "zh-TW": "喇叭",
+   "en": "Horn",
+   "ja": "クラクション",
+   "ko": "경적",
+   "es": "Claxon",
+   "fr": "Klaxon",
+   "de": "Hupe",
+   "pt-BR": "Buzina",
+   "ru": "Гудок"
+  },
+  {
    "zh": "喇叭 / 车灯（长按低头）",
    "src": "qml/Ps5InputGuide.qml",
    "zh-TW": "喇叭 / 車燈（按住低頭）",
@@ -14768,6 +14807,19 @@
    "de": "Fehlgeschlagen · zum Wiederholen klicken",
    "pt-BR": "Falhou · clique para tentar de novo",
    "ru": "Ошибка · щёлкните, чтобы повторить"
+  },
+  {
+   "zh": "奔跑",
+   "src": "qml/Ps5InputGuide.qml",
+   "zh-TW": "奔跑",
+   "en": "Run",
+   "ja": "走る",
+   "ko": "달리기",
+   "es": "Correr",
+   "fr": "Courir",
+   "de": "Rennen",
+   "pt-BR": "Correr",
+   "ru": "Бег"
   },
   {
    "zh": "如何选择采集格式？",
@@ -16822,6 +16874,32 @@
    "de": "Links / oben / rechts / unten, in Quellpixeln",
    "pt-BR": "Esquerda / superior / direito / inferior, em pixels de origem",
    "ru": "Левый / верхний / правый / нижний в исходных пикселях"
+  },
+  {
+   "zh": "左 Shift / K",
+   "src": "qml/Ps5InputGuide.qml",
+   "zh-TW": "左 Shift / K",
+   "en": "Left Shift / K",
+   "ja": "左 Shift / K",
+   "ko": "왼쪽 Shift / K",
+   "es": "Mayús izq. / K",
+   "fr": "Maj gauche / K",
+   "de": "Linke Umschalt / K",
+   "pt-BR": "Shift esq. / K",
+   "ru": "Левый Shift / K"
+  },
+  {
+   "zh": "左 Shift / 左 Ctrl",
+   "src": "qml/Ps5InputGuide.qml",
+   "zh-TW": "左 Shift / 左 Ctrl",
+   "en": "Left Shift / Left Ctrl",
+   "ja": "左 Shift / 左 Ctrl",
+   "ko": "왼쪽 Shift / 왼쪽 Ctrl",
+   "es": "Mayús izq. / Ctrl izq.",
+   "fr": "Maj gauche / Ctrl gauche",
+   "de": "Linke Umschalt / linke Strg",
+   "pt-BR": "Shift esq. / Ctrl esq.",
+   "ru": "Левый Shift / левый Ctrl"
   },
   {
    "zh": "左上",
@@ -19983,6 +20061,19 @@
    "ru": "Если важнее всего отзывчивость, я выбираю **захват в 1440p60 NV12 с последующим масштабированием**. Для эффекта HDR при меньших затратах попробуйте **RTX Video HDR** после захвата SDR. Для исходного 4K60 HDR я бы смотрел на карты PCIe."
   },
   {
+   "zh": "徒步",
+   "src": "qml/Ps5InputGuide.qml",
+   "zh-TW": "徒步",
+   "en": "On foot",
+   "ja": "徒歩",
+   "ko": "도보",
+   "es": "A pie",
+   "fr": "À pied",
+   "de": "Zu Fuß",
+   "pt-BR": "A pé",
+   "ru": "Пешком"
+  },
+  {
    "zh": "微信扫码",
    "src": "qml/SponsorPanel.qml",
    "zh-TW": "微信掃碼",
@@ -20462,6 +20553,19 @@
    "de": "Das ausgewählte Audiogerät ist nicht verfügbar; auf das System-Standardgerät umgestellt",
    "pt-BR": "O dispositivo de áudio seleccionado não está disponível; mudou para o dispositivo predefinido do sistema",
    "ru": "Выбранное аудиоустройство недоступно; переключено на устройство системы по умолчанию"
+  },
+  {
+   "zh": "手刹",
+   "src": "qml/Ps5InputGuide.qml",
+   "zh-TW": "手煞車",
+   "en": "Handbrake",
+   "ja": "ハンドブレーキ",
+   "ko": "핸드브레이크",
+   "es": "Freno de mano",
+   "fr": "Frein à main",
+   "de": "Handbremse",
+   "pt-BR": "Freio de mão",
+   "ru": "Ручной тормоз"
   },
   {
    "zh": "手动",
@@ -21333,6 +21437,19 @@
    "de": "Ziehe die Ränder oder verschiebe den Zuschneiderahmen · %1 × %2",
    "pt-BR": "Arraste as bordas ou mova o quadro de recorte · %1 × %2",
    "ru": "Перетащите края или переместите рамку обрезки · %1 × %2"
+  },
+  {
+   "zh": "按下右摇杆",
+   "src": "qml/Ps5InputGuide.qml",
+   "zh-TW": "按下右搖桿",
+   "en": "Press right stick",
+   "ja": "右スティック押し込み",
+   "ko": "오른쪽 스틱 누르기",
+   "es": "Pulsar stick derecho",
+   "fr": "Appuyer sur le stick droit",
+   "de": "Rechten Stick drücken",
+   "pt-BR": "Pressionar analógico direito",
+   "ru": "Нажать правый стик"
   },
   {
    "zh": "按下新按键…",
@@ -30332,6 +30449,19 @@
    "ru": "с"
   },
   {
+   "zh": "移动 / 环顾",
+   "src": "qml/Ps5InputGuide.qml",
+   "zh-TW": "移動 / 環顧",
+   "en": "Move / look",
+   "ja": "移動 / 視点操作",
+   "ko": "이동 / 둘러보기",
+   "es": "Moverse / mirar",
+   "fr": "Se déplacer / regarder",
+   "de": "Bewegen / umsehen",
+   "pt-BR": "Mover / olhar",
+   "ru": "Движение / обзор"
+  },
+  {
    "zh": "程序启动时的页面、窗口和恢复行为。",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "程式啟動時的頁面、視窗與恢復行為。",
@@ -36897,6 +37027,32 @@
    "ru": "Пропущенные кадры источника"
   },
   {
+   "zh": "蹲下",
+   "src": "qml/Ps5InputGuide.qml",
+   "zh-TW": "蹲下",
+   "en": "Crouch",
+   "ja": "しゃがむ",
+   "ko": "웅크리기",
+   "es": "Agacharse",
+   "fr": "S’accroupir",
+   "de": "Ducken",
+   "pt-BR": "Agachar",
+   "ru": "Присесть"
+  },
+  {
+   "zh": "车灯（长按低头）",
+   "src": "qml/Ps5InputGuide.qml",
+   "zh-TW": "車燈（長按低頭）",
+   "en": "Headlights (hold to duck)",
+   "ja": "ライト（長押しで身をかがめる）",
+   "ko": "전조등 (길게 눌러 몸 숙이기)",
+   "es": "Faros (mantén para agacharte)",
+   "fr": "Phares (maintenir pour se baisser)",
+   "de": "Licht (halten zum Ducken)",
+   "pt-BR": "Faróis (segure para se abaixar)",
+   "ru": "Фары (удерживать, чтобы пригнуться)"
+  },
+  {
    "zh": "轨道 {} 所需字幕编解码器不可用",
    "src": "src/engine/ExportStreams.cpp",
    "zh-TW": "軌道 {} 所需字幕編解碼器不可用",
@@ -36960,6 +37116,19 @@
    "de": "Als SDR zeigen",
    "pt-BR": "Mostrar como SDR",
    "ru": "Показывать как SDR"
+  },
+  {
+   "zh": "转向",
+   "src": "qml/Ps5InputGuide.qml",
+   "zh-TW": "轉向",
+   "en": "Steer",
+   "ja": "ステアリング",
+   "ko": "조향",
+   "es": "Girar",
+   "fr": "Braquer",
+   "de": "Lenken",
+   "pt-BR": "Virar",
+   "ru": "Поворот"
   },
   {
    "zh": "转换为 ASS 文本字幕",
@@ -42485,6 +42654,19 @@
    "de": "Fahrereinstellung (kein Override)",
    "pt-BR": "Padrão do controlador (sem sobreposição)",
    "ru": "Водитель по умолчанию (без переопределения)"
+  },
+  {
+   "zh": "驾驶",
+   "src": "qml/Ps5InputGuide.qml",
+   "zh-TW": "駕駛",
+   "en": "Driving",
+   "ja": "運転",
+   "ko": "운전",
+   "es": "Al volante",
+   "fr": "Conduite",
+   "de": "Fahren",
+   "pt-BR": "Dirigindo",
+   "ru": "За рулём"
   },
   {
    "zh": "验证运行库",

@@ -213,6 +213,7 @@ class QmlPlayerBridge : public QObject {
     Q_PROPERTY(QString ps5LookCalibrationHint READ ps5LookCalibrationHint NOTIFY ps5KeyboardMouseChanged)
     Q_PROPERTY(QVariantMap ps5LookCurvePreview READ ps5LookCurvePreview NOTIFY preferencesChanged)
     Q_PROPERTY(QVariantMap ps5MouseDefaults READ ps5MouseDefaults CONSTANT)
+    Q_PROPERTY(QVariantMap ps5GuideButtons READ ps5GuideButtons NOTIFY preferencesChanged)
     Q_PROPERTY(bool ps5KeyboardMouseReady READ ps5KeyboardMouseReady NOTIFY ps5KeyboardMouseReadyChanged)
     // PS5 手柄控制 (采集卡对话框): a controller-only Remote Play session beside the
     // capture card, using the pairing selected in the PS5 dialog. {available,
@@ -856,6 +857,7 @@ public:
     QString ps5LookCalibrationHint() const;
     QVariantMap ps5LookCurvePreview() const;
     QVariantMap ps5MouseDefaults() const;
+    QVariantMap ps5GuideButtons() const;
     void markPs5LookCalibration();
     void markPs5LowLookCalibration(bool stationary);
     bool ps5KeyboardMouseReady() const;

@@ -246,6 +246,28 @@ QVariantMap QmlPlayerBridge::ps5MouseDefaults() const {
     return {};
 #endif
 }
+QVariantMap QmlPlayerBridge::ps5GuideButtons() const {
+#ifdef VEYRA_ENABLE_REMOTEPLAY
+    const auto scheme = impl_->ps5ControlScheme();
+    const auto symbol = [scheme](bool driving, unsigned key) -> QString {
+        using Pad = remoteplay::ControllerState;
+        switch (Ps5KeyboardMouse::schemeButtonFor(scheme, driving, key)) {
+        case Pad::Cross: return QStringLiteral("×");
+        case Pad::Circle: return QStringLiteral("○");
+        case Pad::Square: return QStringLiteral("□");
+        case Pad::L3: return QStringLiteral("L3");
+        default: return {};
+        }
+    };
+    return {{"defaultScheme", scheme == Ps5KeyboardMouse::ControlScheme::Default},
+            {"run", symbol(false, VK_SHIFT)}, {"crouch", symbol(false, VK_CONTROL)},
+            {"jump", symbol(false, VK_SPACE)}, {"melee", symbol(false, 'G')},
+            {"handbrake", symbol(true, VK_SPACE)}, {"vehicleCtrl", symbol(true, VK_LCONTROL)},
+            {"vehicleX", symbol(true, 'X')}};
+#else
+    return {};
+#endif
+}
 QVariantMap QmlPlayerBridge::ps5LookCurvePreview() const {
 #ifdef VEYRA_ENABLE_REMOTEPLAY
     const auto& i = *impl_;

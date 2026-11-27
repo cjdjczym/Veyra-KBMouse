@@ -23,6 +23,12 @@ class Ps5KeyboardMouse {
 public:
     enum class ControlScheme { Classic, Default };
 
+    static constexpr std::uint32_t schemeButtonFor(ControlScheme scheme, bool driving, unsigned key) {
+        for (const auto& binding : schemeBindings(driving))
+            if (binding.key == key) return binding.button(scheme);
+        return 0;
+    }
+
     struct MouseMotion {
         double x = 0;
         double y = 0;
@@ -148,7 +154,8 @@ public:
     void setControlScheme(ControlScheme scheme) {
         if (scheme == controlScheme_) return;
         // A key held across a settings change must not start a different action.
-        for (const auto& binding : schemeBindings()) {
+        for (const auto& binding : schemeBindings(driving_)) {
+            if (binding.classicButton == binding.defaultButton) continue;
             held_.reset(binding.key);
             pressed_.reset(binding.key);
         }
@@ -240,9 +247,9 @@ public:
         for (const auto& [vk, button] : buttons) {
             if (keys[vk]) pad.buttons |= button;
         }
-        for (const auto& binding : schemeBindings()) {
+        for (const auto& binding : schemeBindings(driving_)) {
             if (keys[binding.key]) {
-                pad.buttons |= controlScheme_ == ControlScheme::Default ? binding.defaultButton : binding.classicButton;
+                pad.buttons |= binding.button(controlScheme_);
             }
         }
         // Give a quick touchpad tap time to reach the game even after the finger lifts.
@@ -256,7 +263,6 @@ public:
             pad.l2 = keys['S'] ? 255 : 0;
             pad.r2 = keys['W'] ? throttleByGear[throttleGear_ - 1] : 0;
             if (keys[VK_RBUTTON]) pad.buttons |= Pad::Up;
-            if (keys[VK_SPACE]) pad.buttons |= Pad::Cross;
             if (keys['E'] || keys['G']) pad.buttons |= Pad::L3;
             if (keys[VK_LBUTTON]) pad.buttons |= Pad::R1;
             if (keys['1'] || keys['Q']) pad.buttons |= Pad::Left;
@@ -283,7 +289,8 @@ public:
         const bool right = keys['D'] || (driving_ && (keys[VK_NUMPAD6] || keys['L']));
         const int x = int(right) - int(left);
         const bool forward = driving_ ? keys[VK_NUMPAD8] || keys['I'] || keys[VK_LSHIFT] : keys['W'];
-        const bool backward = driving_ ? keys[VK_NUMPAD5] || keys['K'] || keys[VK_LCONTROL] : keys['S'];
+        const bool classicLeanBack = controlScheme_ == ControlScheme::Classic && keys[VK_LCONTROL];
+        const bool backward = driving_ ? keys[VK_NUMPAD5] || keys['K'] || classicLeanBack : keys['S'];
         const int y = int(backward) - int(forward);
         constexpr int stickMax = 32767;
         constexpr int diagonal = 23170; // 32767 / sqrt(2)
@@ -326,8 +333,11 @@ private:
     bool interactSinceFeedback_ = false;
     struct SchemeBinding {
         unsigned key;
-        Pad::Button classicButton;
-        Pad::Button defaultButton;
+        std::uint32_t classicButton;
+        std::uint32_t defaultButton;
+        constexpr std::uint32_t button(ControlScheme scheme) const {
+            return scheme == ControlScheme::Default ? defaultButton : classicButton;
+        }
     };
     // Only action shortcuts change scheme. Menu keys and mouse side buttons
     // always send the symbol shown in a game prompt.
@@ -338,10 +348,13 @@ private:
         {'G', Pad::Circle, Pad::Square}, {'R', Pad::Circle, Pad::Square}, // Melee / reload by context
     };
     static constexpr SchemeBinding vehicleBindings[] = {
+        {VK_SPACE, Pad::Cross, Pad::Cross},
+        // In Classic, only left Ctrl operates the stick. Default uses either Ctrl for Circle.
+        {VK_CONTROL, 0, Pad::Circle}, {VK_LCONTROL, 0, Pad::Circle}, {VK_RCONTROL, 0, Pad::Circle},
         {'X', Pad::Square, Pad::Circle}, // Headlights / duck, bunnyhop on a bicycle
     };
-    std::span<const SchemeBinding> schemeBindings() const {
-        if (driving_) return vehicleBindings;
+    static constexpr std::span<const SchemeBinding> schemeBindings(bool driving) {
+        if (driving) return vehicleBindings;
         return onFootBindings;
     }
 

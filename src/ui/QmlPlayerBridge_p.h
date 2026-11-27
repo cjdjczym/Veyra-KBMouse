@@ -506,6 +506,10 @@ struct QmlPlayerBridge::Impl {
 #ifdef VEYRA_ENABLE_REMOTEPLAY
     remoteplay::ControllerInput controller;
     std::shared_ptr<Ps5CaptureState> ps5KeyboardMouse = std::make_shared<Ps5CaptureState>();
+    Ps5KeyboardMouse::ControlScheme ps5ControlScheme() const {
+        using Scheme = Ps5KeyboardMouse::ControlScheme;
+        return prefString("ps5ControlScheme") == QLatin1String("default") ? Scheme::Default : Scheme::Classic;
+    }
     static std::optional<Ps5LookCurve> decodeLookCurve(const QVariantList& rates) {
         Ps5LookCurve curve;
         if (rates.empty()) return Ps5MouseDefaults::lookCurve;

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "veyra/ui/Ps5KeyboardMouse.h"
 
+#include <array>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -66,6 +67,29 @@ void checkBindings(Scheme scheme) {
 
     expectTap(mapper, 'X', standard ? Pad::Circle : Pad::Square); // Headlights / bicycle hop.
     expectTap(mapper, VK_SPACE, Pad::Cross); // Handbrake / bicycle sprint.
+    for (unsigned key : {VK_CONTROL, VK_LCONTROL, VK_RCONTROL}) {
+        const std::uint32_t button = standard ? Pad::Circle : 0;
+        const int axis = !standard && key == VK_LCONTROL ? 32767 : 0;
+        expectTap(mapper, key, button);
+        mapper.key(key, true);
+        mapper.key(VK_SPACE, true);
+        for (int i = 0; i < 2; ++i) {
+            pad = mapper.sample(tick);
+            require(pad.buttons == (button | Pad::Cross) && pad.leftX == 0 && pad.leftY == axis,
+                    "driving Ctrl and Space must hold their own buttons and axes");
+        }
+        mapper.key(key, false);
+        pad = mapper.sample(tick);
+        require(pad.buttons == Pad::Cross && pad.leftY == 0, "releasing Ctrl interrupted the handbrake");
+        mapper.key(VK_SPACE, false);
+        require(mapper.sample(tick).buttons == 0, "handbrake stuck after release");
+    }
+    for (unsigned key : std::array<unsigned, 2>{'K', VK_NUMPAD5}) {
+        mapper.key(key, true);
+        pad = mapper.sample(tick);
+        require(pad.buttons == 0 && pad.leftY == 32767, "driving lean back must stay available");
+        mapper.key(key, false);
+    }
     expectTap(mapper, 'E', Pad::L3);
     expectTap(mapper, 'G', Pad::L3);
     expectTap(mapper, 'U', Pad::Square);
@@ -134,11 +158,21 @@ void checkChangingScheme() {
     mapper.key('B', true); // Select the lowest throttle gear.
     mapper.key('W', true);
     mapper.key('X', true);
+    mapper.key(VK_LCONTROL, true);
+    mapper.key(VK_SPACE, true);
     mapper.setControlScheme(Scheme::Classic);
     pad = mapper.sample(tick);
-    require(mapper.driving() && pad.r2 == 89 && pad.buttons == 0, "vehicle scheme change affected throttle or headlights");
+    require(mapper.driving() && pad.r2 == 89 && pad.buttons == Pad::Cross && pad.leftY == 0,
+            "vehicle scheme change must clear remapped keys and preserve the handbrake and throttle");
     mapper.key('X', false);
+    mapper.key(VK_SPACE, false);
     expectTap(mapper, 'X', Pad::Square);
+    mapper.key(VK_LCONTROL, false);
+    mapper.key(VK_LCONTROL, true);
+    require(mapper.sample(tick).leftY == 32767, "classic left Ctrl did not lean back");
+    mapper.setControlScheme(Scheme::Default);
+    pad = mapper.sample(tick);
+    require(pad.buttons == 0 && pad.leftY == 0, "held classic lean became Circle on switching to Default");
 }
 
 void checkVehicleEntryAndExit() {
@@ -155,6 +189,8 @@ void checkVehicleEntryAndExit() {
     feedback.leftTrigger = feedback.rightTrigger = {0x21, 0xff, 0x03};
     require(mapper.updateVehicleFeedback(feedback, 2, true), "trigger feedback did not select vehicle controls");
     require(mapper.sample(tick).r2 == 255, "automatic entry lost held throttle");
+    expectTap(mapper, VK_LCONTROL, Pad::Circle);
+    expectTap(mapper, VK_SPACE, Pad::Cross);
     expectTap(mapper, 'X', Pad::Circle);
     expectTap(mapper, 'F', Pad::Triangle);
     require(!mapper.driving(), "exit did not restore foot controls");

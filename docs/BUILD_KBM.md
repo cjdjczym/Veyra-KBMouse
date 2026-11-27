@@ -28,10 +28,10 @@ For the installer, run `scripts/package-windows-installer.py --kbm --artifact-ro
 
 The in-app update button opens this fork's release page for manual downloads. The Windows installers are unsigned.
 
-The Default NR v3 portable edition seeds `runtime_local/user-data-2.0.0/qml-preferences.v1.json` with `{"ps5ControlScheme":"default","fullscreenFrameStats":false}` and ships the compact controller card at its root. Existing preference files retain their saved scheme and mouse gains.
+The Default NR v4 portable edition seeds `runtime_local/user-data-2.0.0/qml-preferences.v1.json` with `{"ps5ControlScheme":"default","fullscreenFrameStats":false}` and ships the compact controller card at its root. Existing preference files retain their saved scheme and mouse gains.
 
 ## Test the GTA VI control schemes
 
-With Remote Play enabled, build `veyra_ps5_control_scheme_tests` and run `ctest --test-dir <build-directory> -R ps5-control-schemes --output-on-failure`. This exercises the keyboard-to-DualSense mapper on Windows without a PS5 connection.
+With Remote Play enabled, build `veyra_ps5_control_scheme_tests` and run `ctest --test-dir <build-directory> -R ps5-control-schemes --output-on-failure`. This checks the sampled DualSense buttons and stick axes, including held keys across a scheme change. With the Qt player enabled, build `veyra_ps5_input_guide_tests` and run `ctest --test-dir <build-directory> -R ps5-input-guide --output-on-failure` to check the visible F1 rows in both schemes, on foot and in vehicles, in both windowed and fullscreen layouts. The UI test needs the matching Qt plugins and media DLLs on its search path.
 
 Build and run `veyra_remoteplay_boundary_tests.exe` to check captured mouse input. It verifies the Win32 raw mouse target belongs to a worker thread and replays motion through the session's 4 ms controller clock with no GUI polling. The cases cover both free look and aim, slow-reporting mice, reversal, stopping, focus loss and capture release. The executable needs the matching media DLLs on its search path.

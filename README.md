@@ -96,10 +96,10 @@ I've received creator fees from a community-created Veyra token. These contribut
 This branch supports GTA VI's **Default (1/3)** and **Classic (2/3)** layouts on PS5. The keyboard and mouse controller works with both PS5 Remote Play video and HDMI capture paired with a PS5 Remote Play controller connection. The layout selector requires a [build of this branch](docs/BUILD_KBM.md). The original 2.2.1-kbm download uses Classic.
 
 1. In the game's **Settings → Control Scheme**, check which layout you use. In Veyra, enable **Keyboard and mouse controller (experimental)** in the PS5 source, or in the capture source's PS5 control section. Open **Keyboard and mouse settings** there and select the matching **GTA VI control scheme**. Veyra uses Classic until you choose a layout and remembers your choice for both sources.
-2. Click the video to capture input. Press **F1** for the key guide and **F10** to release the keyboard and mouse. Switching away from Veyra also releases input.
+2. Click the video to capture input. Press **F1** to see the keyboard-to-controller bindings for the current scheme and mode and **F10** to release the keyboard and mouse. Switching away from Veyra also releases input.
 3. Press the middle mouse button or **F6** to switch between on-foot and vehicle controls. The on-screen badge shows the active mode. The key guide includes aircraft controls.
 
-On Default, **Shift** sends L3 to run, **Space** sends Cross to jump or block, **Ctrl** sends Circle to crouch, and **R/G** send Square to reload or melee as the game allows. In a vehicle, **Space** is still the handbrake and **X** sends Circle for headlights or ducking. Aircraft yaw stays on **U/O** (Square/Circle). [PS5 bindings for all eight contexts (中文)](docs/GTA_VI_CONTROLS.md)
+On Default, **Shift** sends L3 to run, **Space** sends Cross to jump or block, **Ctrl** sends Circle to crouch, and **R/G** send Square to reload or melee as the game allows. In a vehicle, **Space** sends Cross for the handbrake. Either **Ctrl** sends Circle for headlights or ducking, and **X** remains an alias. Aircraft yaw stays on **U/O** (Square/Circle). [PS5 bindings for all eight contexts (中文)](docs/GTA_VI_CONTROLS.md)
 
 The shared settings dialog provides separate look and aim speed controls, fine-movement settings, and a read-only look-curve graph. In fullscreen on foot, **F2** measures turn speeds and **F3** measures low-speed response. The built-in curve works without calibration. The game still controls the maximum turn speed because mouse motion is sent as right-stick input.
 

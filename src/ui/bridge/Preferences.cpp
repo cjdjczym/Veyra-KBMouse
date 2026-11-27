@@ -360,10 +360,8 @@ bool QmlPlayerBridge::setPreference(const QString& key, const QVariant& value) {
 void QmlPlayerBridge::applyPreference(const QString& key) {
 #ifdef VEYRA_ENABLE_REMOTEPLAY
     if (key == QLatin1String("ps5ControlScheme")) {
-        using Scheme = Ps5KeyboardMouse::ControlScheme;
         impl_->ps5KeyboardMouse->edit([&](auto& m) {
-            m.setControlScheme(impl_->prefString("ps5ControlScheme") == QLatin1String("default")
-                                                 ? Scheme::Default : Scheme::Classic);
+            m.setControlScheme(impl_->ps5ControlScheme());
         });
         return;
     }
