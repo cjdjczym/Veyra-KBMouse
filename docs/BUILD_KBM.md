@@ -15,7 +15,7 @@ VEYRA_ENABLE_XBOX=ON
 VEYRA_BUILD_VIRTUALCAM_COMPONENTS=OFF
 VEYRA_UPDATE_PUBLIC_KEY=
 VEYRA_UPDATE_TEST_PORT=
-VEYRA_MANUAL_RELEASE_URL=https://github.com/MrBeanCpp/Veyra-KBMouse/releases
+VEYRA_MANUAL_RELEASE_URL=https://github.com/cjdjczym/Veyra-KBMouse/releases
 ```
 
 Xbox video and audio need libdatachannel with WebSocket and SRTP support. With vcpkg, install `libdatachannel[ws,srtp]` and `nlohmann-json` with a static x64 triplet and the static MSVC runtime. For optional RIFE support, set `VEYRA_ORT_DML_ROOT` to the header directory described in [RIFE DirectML](RIFE_DIRECTML.md).
@@ -25,3 +25,7 @@ Build `veyra_qml_ui`, `veyra_portable_launcher` and `veyra_update_worker`. Deplo
 For the installer, run `scripts/package-windows-installer.py --kbm --artifact-root <output-root>` with the staged vendor payload, build directory, Inno Setup compiler, output directory, work directory and log. The two GPU editions each have a separate installation ID. The portable folder uses the same launcher and keeps its versioned payload under `versions/2.2.1`.
 
 The in-app update button opens this fork's release page for manual downloads. The Windows installers are unsigned.
+
+## Test the GTA VI control schemes
+
+With Remote Play enabled, build `veyra_ps5_control_scheme_tests` and run `ctest --test-dir <build-directory> -R ps5-control-schemes --output-on-failure`. This exercises the keyboard-to-DualSense mapper on Windows without a PS5 connection.

@@ -2770,6 +2770,19 @@
    "ru": "Этапы GPU · среднее за 1 с"
   },
   {
+   "zh": "GTA VI 控制方案",
+   "src": "qml/Ps5InputSettingsDialog.qml",
+   "zh-TW": "GTA VI 操作配置",
+   "en": "GTA VI control scheme",
+   "ja": "GTA VI 操作タイプ",
+   "ko": "GTA VI 조작 방식",
+   "es": "Esquema de control de GTA VI",
+   "fr": "Configuration des commandes de GTA VI",
+   "de": "GTA-VI-Steuerungsschema",
+   "pt-BR": "Esquema de controle do GTA VI",
+   "ru": "Схема управления GTA VI"
+  },
+  {
    "zh": "GitHub 直连",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "GitHub 直連",
@@ -4328,6 +4341,19 @@
    "de": "PS5 Verbindung fehlgeschlagen; siehe Diagnose",
    "pt-BR": "PS5 conexão falhou; veja diagnósticos",
    "ru": "PS5 связь не удалось; см. Диагностика"
+  },
+  {
+   "zh": "PS5 键鼠设置",
+   "src": "qml/Ps5InputSettingsDialog.qml",
+   "zh-TW": "PS5 鍵盤滑鼠設定",
+   "en": "PS5 keyboard and mouse settings",
+   "ja": "PS5 キーボードとマウスの設定",
+   "ko": "PS5 키보드 및 마우스 설정",
+   "es": "Ajustes de teclado y ratón de PS5",
+   "fr": "Paramètres du clavier et de la souris PS5",
+   "de": "PS5-Tastatur- und Mauseinstellungen",
+   "pt-BR": "Configurações de teclado e mouse do PS5",
+   "ru": "Настройки клавиатуры и мыши для PS5"
   },
   {
    "zh": "PSN 账号",
@@ -6720,6 +6746,19 @@
    "de": "Die Verbindung zum Host ging verloren.",
    "pt-BR": "A ligação com o hospedeiro foi perdida.",
    "ru": "Связь с хозяином была потеряна."
+  },
+  {
+   "zh": "与游戏内「设置 → 控制方案」的选项保持一致。",
+   "src": "qml/Ps5InputSettingsDialog.qml",
+   "zh-TW": "請選擇與遊戲「設定 → 操作配置」相同的選項。",
+   "en": "Match the layout selected in the game under Settings → Control Scheme.",
+   "ja": "ゲーム内の「設定 → 操作タイプ」と同じ項目を選択してください。",
+   "ko": "게임의 설정 → 조작 방식에서 선택한 항목과 일치시킵니다.",
+   "es": "Elige el esquema seleccionado en Ajustes → Esquema de control del juego.",
+   "fr": "Choisissez la même configuration que dans les paramètres de commandes du jeu.",
+   "de": "Wähle dasselbe Schema wie im Spiel unter Einstellungen → Steuerungsschema.",
+   "pt-BR": "Escolha o esquema selecionado no jogo em Configurações → Esquema de controle.",
+   "ru": "Выберите ту же схему, что и в настройках управления игры."
   },
   {
    "zh": "专业模式",
@@ -13067,6 +13106,19 @@
    "ru": "Проснуться не удалось ({}); убедитесь, что PS5 находится в режиме покоя, а не выключен."
   },
   {
+   "zh": "喇叭 / 车灯（长按低头）",
+   "src": "qml/Ps5InputGuide.qml",
+   "zh-TW": "喇叭 / 車燈（按住低頭）",
+   "en": "Horn / lights (hold to duck)",
+   "ja": "クラクション / ライト（長押しで身をかがめる）",
+   "ko": "경적 / 전조등 (길게 눌러 숙이기)",
+   "es": "Claxon / luces (mantén para agacharte)",
+   "fr": "Klaxon / phares (maintenir pour se baisser)",
+   "de": "Hupe / Licht (halten zum Ducken)",
+   "pt-BR": "Buzina / faróis (segure para se abaixar)",
+   "ru": "Сигнал / фары (удерживать, чтобы пригнуться)"
+  },
+  {
    "zh": "四分之一",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "四分之一",
@@ -13715,6 +13767,19 @@
    "de": "Zeigt übermittelte FPS und 1% Low im Video an. Im Vollbild mit %1 umschalten.",
    "pt-BR": "Mostra os FPS enviados e o 1% low no vídeo. Pressione %1 em tela cheia para alternar.",
    "ru": "Показывает число отправленных кадров в секунду и 1% Low поверх видео. В полноэкранном режиме нажмите %1 для переключения."
+  },
+  {
+   "zh": "在键鼠设置中选择 GTA VI 控制方案。连接 PS5 后点击画面接管，F1 查看键位，F10 释放。",
+   "src": "qml/CaptureSourceDialog.qml",
+   "zh-TW": "在鍵盤滑鼠設定中選擇 GTA VI 操作配置。連上 PS5 後點擊畫面接管，按 F1 查看按鍵，F10 解除接管。",
+   "en": "Select the GTA VI control scheme in keyboard and mouse settings. After connecting to the PS5, click the video to capture input. F1 shows the keys and F10 releases input.",
+   "ja": "キーボードとマウスの設定で GTA VI の操作タイプを選択します。PS5 に接続後、映像をクリックして操作を開始します。F1 でキーを表示し、F10 で操作を解除します。",
+   "ko": "키보드 및 마우스 설정에서 GTA VI 조작 방식을 선택하세요. PS5에 연결한 후 화면을 클릭해 입력을 시작하세요. F1은 키 안내, F10은 입력 해제입니다.",
+   "es": "Selecciona el esquema de GTA VI en los ajustes de teclado y ratón. Conecta la PS5 y haz clic en el vídeo para capturar la entrada. F1 muestra las teclas y F10 libera la entrada.",
+   "fr": "Choisissez les commandes de GTA VI dans les paramètres du clavier et de la souris. Après la connexion à la PS5, cliquez sur la vidéo pour prendre le contrôle. F1 affiche les touches et F10 rend la main.",
+   "de": "Wähle das GTA-VI-Steuerungsschema in den Tastatur- und Mauseinstellungen. Klicke nach der Verbindung mit der PS5 ins Bild, um die Eingabe zu übernehmen. F1 zeigt die Tasten an, F10 gibt die Eingabe frei.",
+   "pt-BR": "Escolha o esquema de controle do GTA VI nas configurações de teclado e mouse. Depois de conectar o PS5, clique no vídeo para capturar a entrada. F1 mostra as teclas e F10 libera a entrada.",
+   "ru": "Выберите схему GTA VI в настройках клавиатуры и мыши. После подключения к PS5 нажмите на видео для захвата ввода. F1 показывает клавиши, F10 освобождает ввод."
   },
   {
    "zh": "在首页打开「采集卡」，进入 HDMI 画面的采集设置。",
@@ -30111,6 +30176,19 @@
    "ru": "Подтвердить установку"
   },
   {
+   "zh": "确认（×） / 返回（○）",
+   "src": "qml/Ps5InputGuide.qml",
+   "zh-TW": "確認（×） / 返回（○）",
+   "en": "Confirm (×) / Back (○)",
+   "ja": "決定（×）/ 戻る（○）",
+   "ko": "확인 (×) / 뒤로 (○)",
+   "es": "Confirmar (×) / Atrás (○)",
+   "fr": "Valider (×) / Retour (○)",
+   "de": "Bestätigen (×) / Zurück (○)",
+   "pt-BR": "Confirmar (×) / Voltar (○)",
+   "ru": "Подтвердить (×) / Назад (○)"
+  },
+  {
    "zh": "磁盘写入跟不上录制，已停止录制（请换更快的磁盘或降低码率）",
    "src": "src/engine/LiveRecorder.cpp",
    "zh-TW": "磁碟寫入跟不上錄製，已停止錄製（請換更快的磁碟或降低位元率）",
@@ -30304,6 +30382,19 @@
    "de": "Leer",
    "pt-BR": "Vazio",
    "ru": "Пусто"
+  },
+  {
+   "zh": "空格",
+   "src": "qml/Ps5InputGuide.qml",
+   "zh-TW": "空白鍵",
+   "en": "Space",
+   "ja": "スペース",
+   "ko": "스페이스",
+   "es": "Espacio",
+   "fr": "Espace",
+   "de": "Leertaste",
+   "pt-BR": "Espaço",
+   "ru": "Пробел"
   },
   {
    "zh": "窗口",
@@ -31188,6 +31279,19 @@
    "de": "Klassisch",
    "pt-BR": "Clássico",
    "ru": "Классика"
+  },
+  {
+   "zh": "经典（2/3）",
+   "src": "qml/Main.qml",
+   "zh-TW": "經典（2/3）",
+   "en": "Classic (2/3)",
+   "ja": "クラシック（2/3）",
+   "ko": "클래식 (2/3)",
+   "es": "Clásico (2/3)",
+   "fr": "Classique (2/3)",
+   "de": "Klassisch (2/3)",
+   "pt-BR": "Clássico (2/3)",
+   "ru": "Классическая (2/3)"
   },
   {
    "zh": "继续上次",
@@ -36741,6 +36845,19 @@
    "ru": "Вход драйвера"
   },
   {
+   "zh": "跳跃攀爬 / 近战格挡闪避",
+   "src": "qml/Ps5InputGuide.qml",
+   "zh-TW": "跳躍攀爬 / 近戰格擋閃避",
+   "en": "Jump or climb / block or dodge",
+   "ja": "ジャンプ・登る / ガード・回避",
+   "ko": "점프·오르기 / 방어·회피",
+   "es": "Saltar o trepar / bloquear o esquivar",
+   "fr": "Sauter ou grimper / parer ou esquiver",
+   "de": "Springen oder klettern / blocken oder ausweichen",
+   "pt-BR": "Pular ou escalar / defender ou esquivar",
+   "ru": "Прыжок или подъём / блок или уклонение"
+  },
+  {
    "zh": "跳转失败",
    "src": "src/engine/EngineController.cpp",
    "zh-TW": "跳轉失敗",
@@ -39835,6 +39952,32 @@
    "ru": "Клавиатура и мышь не захвачены · щелкните картинку для захвата"
   },
   {
+   "zh": "键鼠模拟手柄（实验）",
+   "src": "qml/CaptureSourceDialog.qml",
+   "zh-TW": "鍵盤滑鼠模擬控制器（實驗性）",
+   "en": "Keyboard and mouse controller (experimental)",
+   "ja": "キーボードとマウスでコントローラーを操作（試験的）",
+   "ko": "키보드 및 마우스로 컨트롤러 에뮬레이션 (실험적)",
+   "es": "Emular mando con teclado y ratón (experimental)",
+   "fr": "Émuler la manette au clavier et à la souris (expérimental)",
+   "de": "Controller per Tastatur und Maus emulieren (experimentell)",
+   "pt-BR": "Emular controle com teclado e mouse (experimental)",
+   "ru": "Эмуляция геймпада клавиатурой и мышью (экспериментально)"
+  },
+  {
+   "zh": "键鼠设置",
+   "src": "qml/CaptureSourceDialog.qml",
+   "zh-TW": "鍵盤滑鼠設定",
+   "en": "Keyboard and mouse settings",
+   "ja": "キーボードとマウスの設定",
+   "ko": "키보드 및 마우스 설정",
+   "es": "Ajustes de teclado y ratón",
+   "fr": "Paramètres du clavier et de la souris",
+   "de": "Tastatur- und Mauseinstellungen",
+   "pt-BR": "Configurações de teclado e mouse",
+   "ru": "Настройки клавиатуры и мыши"
+  },
+  {
    "zh": "镜像失败时自动改用 GitHub 直连。",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "鏡像失敗時自動改用 GitHub 直連。",
@@ -42862,6 +43005,32 @@
    "de": "Der voreingestellte Bearbeitungsmodus ist ungültig",
    "pt-BR": "O modo de edição predefinido é inválido",
    "ru": "Режим редактирования по умолчанию является недействительным"
+  },
+  {
+   "zh": "默认（1/3）",
+   "src": "qml/Main.qml",
+   "zh-TW": "預設（1/3）",
+   "en": "Default (1/3)",
+   "ja": "デフォルト（1/3）",
+   "ko": "기본 (1/3)",
+   "es": "Predeterminado (1/3)",
+   "fr": "Par défaut (1/3)",
+   "de": "Standard (1/3)",
+   "pt-BR": "Padrão (1/3)",
+   "ru": "По умолчанию (1/3)"
+  },
+  {
+   "zh": "鼠标侧键 4 / 5",
+   "src": "qml/Ps5InputGuide.qml",
+   "zh-TW": "滑鼠側鍵 4 / 5",
+   "en": "Mouse buttons 4 / 5",
+   "ja": "マウスサイドボタン 4 / 5",
+   "ko": "마우스 측면 버튼 4 / 5",
+   "es": "Botones laterales 4 / 5",
+   "fr": "Boutons latéraux 4 / 5",
+   "de": "Maustasten 4 / 5",
+   "pt-BR": "Botões laterais 4 / 5",
+   "ru": "Боковые кнопки мыши 4 / 5"
   },
   {
    "zh": "（MP4，录下处理后的画面和正在播放的声音）",

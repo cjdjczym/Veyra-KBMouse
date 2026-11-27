@@ -21,7 +21,7 @@
 <!-- veyra-creator-and-tutorials:end -->
 
 <!-- veyra-main-pr-integration -->
-**Veyra KBMouse 2.2.1-kbm** · [Fork releases](https://github.com/MrBeanCpp/Veyra-KBMouse/releases) · [Upstream Veyra 2.2.1](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.1)
+**Veyra KBMouse** · [GTA VI Default and Classic controls](#ps5-keyboard-and-mouse) · [Original KBMouse release (Classic)](https://github.com/MrBeanCpp/Veyra-KBMouse/releases) · [Upstream Veyra 2.2.1](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.1)
 
 
 ### Real-time GPU Video Enhancement for Windows
@@ -81,7 +81,7 @@ I've received creator fees from a community-created Veyra token. These contribut
 
 <br>
 
-[**⬇ Download Veyra KBMouse**](https://github.com/MrBeanCpp/Veyra-KBMouse/releases)
+[**⬇ Original Veyra KBMouse (Classic)**](https://github.com/MrBeanCpp/Veyra-KBMouse/releases)
 &nbsp;&nbsp;·&nbsp;&nbsp;
 [**📖 User Guide / Wiki**](https://github.com/Likely7/Veyra-NRVideo/wiki)
 &nbsp;&nbsp;·&nbsp;&nbsp;
@@ -93,13 +93,15 @@ I've received creator fees from a community-created Veyra token. These contribut
 
 ## PS5 keyboard and mouse
 
-This Veyra 2.2.1 fork adds an experimental controller mapping tuned for GTA VI's **Classic (2/3)** layout. It works with PS5 Remote Play and with HDMI capture paired with a PS5 Remote Play controller connection.
+This branch supports GTA VI's **Default (1/3)** and **Classic (2/3)** layouts on PS5. The keyboard and mouse controller works with both PS5 Remote Play video and HDMI capture paired with a PS5 Remote Play controller connection. The layout selector requires a [build of this branch](docs/BUILD_KBM.md). The original 2.2.1-kbm download uses Classic.
 
-1. Select Classic (2/3) in the game. In Veyra's PS5 source settings, enable **Keyboard and Mouse Controller**. For HDMI capture, use the matching switch in the capture source's PS5 control section and pair the console.
+1. In the game's **Settings → Control Scheme**, check which layout you use. In Veyra, enable **Keyboard and mouse controller (experimental)** in the PS5 source, or in the capture source's PS5 control section. Open **Keyboard and mouse settings** there and select the matching **GTA VI control scheme**. Veyra uses Classic until you choose a layout and remembers your choice for both sources.
 2. Click the video to capture input. Press **F1** for the key guide and **F10** to release the keyboard and mouse. Switching away from Veyra also releases input.
 3. Press the middle mouse button or **F6** to switch between on-foot and vehicle controls. The on-screen badge shows the active mode. The key guide includes aircraft controls.
 
-The shared mouse settings dialog provides separate look and aim speed controls, fine-movement settings, and a read-only look-curve graph. In fullscreen on foot, **F2** measures turn speeds and **F3** measures low-speed response. The built-in curve works without calibration. The game still controls the maximum turn speed because mouse motion is sent as right-stick input.
+On Default, **Shift** sends L3 to run, **Space** sends Cross to jump or block, **Ctrl** sends Circle to crouch, and **R/G** send Square to reload or melee as the game allows. In a vehicle, **Space** is still the handbrake and **X** sends Circle for headlights or ducking. Aircraft yaw stays on **U/O** (Square/Circle). [PS5 bindings for all eight contexts (中文)](docs/GTA_VI_CONTROLS.md)
+
+The shared settings dialog provides separate look and aim speed controls, fine-movement settings, and a read-only look-curve graph. In fullscreen on foot, **F2** measures turn speeds and **F3** measures low-speed response. The built-in curve works without calibration. The game still controls the maximum turn speed because mouse motion is sent as right-stick input.
 
 With a capture card, HDMI carries video and audio. Veyra sends the emulated controller input over the local network.
 

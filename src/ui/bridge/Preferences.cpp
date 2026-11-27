@@ -228,7 +228,11 @@ bool QmlPlayerBridge::setPreference(const QString& key, const QVariant& value) {
                                    "ps5KeyboardMouseEnabled", "ps5PrecisionSmoothing", "ps5KeyboardMouseLastDriving"};
     QVariant stored;
 #ifdef VEYRA_ENABLE_REMOTEPLAY
-    if (key == QLatin1String("ps5LookRates")) {
+    if (key == QLatin1String("ps5ControlScheme")) {
+        const auto scheme = value.toString();
+        if (scheme != QLatin1String("default") && scheme != QLatin1String("classic")) return false;
+        stored = scheme;
+    } else if (key == QLatin1String("ps5LookRates")) {
         if (!value.canConvert<QVariantList>() || !Impl::decodeLookCurve(value.toList())) return false;
         stored = value.toList();
     } else
@@ -354,6 +358,12 @@ bool QmlPlayerBridge::setPreference(const QString& key, const QVariant& value) {
 }
 void QmlPlayerBridge::applyPreference(const QString& key) {
 #ifdef VEYRA_ENABLE_REMOTEPLAY
+    if (key == QLatin1String("ps5ControlScheme")) {
+        using Scheme = Ps5KeyboardMouse::ControlScheme;
+        impl_->ps5KeyboardMouse.setControlScheme(impl_->prefString("ps5ControlScheme") == QLatin1String("default")
+                                                 ? Scheme::Default : Scheme::Classic);
+        return;
+    }
     if (key == QLatin1String("ps5LookRates")) {
         impl_->ps5KeyboardMouse.lookCurve = Impl::decodeLookCurve(impl_->prefs.value(key).toList()).value_or(Ps5MouseDefaults::lookCurve);
         return;

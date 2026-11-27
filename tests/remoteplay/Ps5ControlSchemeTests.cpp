@@ -1,0 +1,148 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#include "veyra/ui/Ps5KeyboardMouse.h"
+
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+namespace {
+using Mapper = veyra::ui::Ps5KeyboardMouse;
+using Scheme = Mapper::ControlScheme;
+using Pad = veyra::remoteplay::ControllerState;
+constexpr double tick = .008;
+
+void require(bool ok, const char* message) {
+    if (!ok) throw std::runtime_error(message);
+}
+
+void expectTap(Mapper& mapper, unsigned key, std::uint32_t expected) {
+    mapper.key(key, true);
+    mapper.key(key, false); // Both edges before the next controller tick.
+    const auto buttons = mapper.sample(tick).buttons;
+    if (buttons != expected || mapper.sample(tick).buttons != 0)
+        throw std::runtime_error("VK " + std::to_string(key) + ": expected " + std::to_string(expected)
+                                 + ", received " + std::to_string(buttons));
+}
+
+void checkBindings(Scheme scheme) {
+    Mapper mapper;
+    mapper.setControlScheme(scheme);
+    const bool standard = scheme == Scheme::Default;
+    const auto run = standard ? Pad::L3 : Pad::Cross;
+    const auto jump = standard ? Pad::Cross : Pad::Square;
+    const auto crouch = standard ? Pad::Circle : Pad::L3;
+    const auto melee = standard ? Pad::Square : Pad::Circle;
+
+    // The game interprets the same states while aiming, in melee, underwater and in freefall.
+    for (bool aiming : {false, true}) {
+        mapper.mouseButton(3, aiming);
+        require(mapper.sample(tick).l2 == (aiming ? 255 : 0), "aim trigger");
+        for (unsigned key : {VK_SHIFT, VK_LSHIFT, VK_RSHIFT}) expectTap(mapper, key, run);
+        for (unsigned key : {VK_CONTROL, VK_LCONTROL, VK_RCONTROL}) expectTap(mapper, key, crouch);
+        expectTap(mapper, VK_SPACE, jump);
+        expectTap(mapper, 'G', melee);
+        expectTap(mapper, 'R', melee);
+        expectTap(mapper, 'Q', Pad::R1);
+        expectTap(mapper, 'E', Pad::Triangle);
+        expectTap(mapper, VK_LEFT, Pad::Left);
+    }
+    mapper.mouseButton(1, true);
+    auto pad = mapper.sample(tick);
+    require(pad.l2 == 255 && pad.r2 == 255 && pad.buttons == 0, "aim/fire or both parachute brakes");
+    mapper.reset();
+
+    for (bool driving : {false, true}) {
+        mapper.restoreDrivingMode(driving);
+        expectTap(mapper, VK_RETURN, Pad::Cross);
+        expectTap(mapper, 'T', Pad::Cross);
+        expectTap(mapper, VK_BACK, Pad::Circle);
+        expectTap(mapper, VK_CAPITAL, Pad::L3 | Pad::R3);
+        for (int side : {4, 5}) {
+            mapper.mouseButton(side, true);
+            mapper.mouseButton(side, false);
+            require(mapper.sample(tick).buttons == (side == 4 ? Pad::Circle : Pad::Square), "mouse side button");
+        }
+    }
+
+    expectTap(mapper, 'X', standard ? Pad::Circle : Pad::Square); // Headlights / bicycle hop.
+    expectTap(mapper, VK_SPACE, Pad::Cross); // Handbrake / bicycle sprint.
+    expectTap(mapper, 'E', Pad::L3);
+    expectTap(mapper, 'G', Pad::L3);
+    expectTap(mapper, 'U', Pad::Square);
+    expectTap(mapper, VK_NUMPAD7, Pad::Square);
+    expectTap(mapper, 'O', Pad::Circle);
+    expectTap(mapper, VK_NUMPAD9, Pad::Circle);
+    mapper.key('W', true);
+    mapper.key('S', true);
+    mapper.mouseButton(1, true);
+    pad = mapper.sample(tick);
+    require(pad.r2 == 255 && pad.l2 == 255 && pad.buttons == Pad::R1, "vehicle throttle/brake/fire");
+    mapper.reset();
+    mapper.key(VK_F6, true);
+    require(!mapper.driving(), "manual switch back to foot");
+    expectTap(mapper, VK_SPACE, jump);
+}
+
+void checkChangingScheme() {
+    Mapper mapper;
+    expectTap(mapper, VK_SPACE, Pad::Square); // Existing profiles without a scheme.
+    mapper.key('W', true);
+    mapper.key(VK_SPACE, true);
+    mapper.key('R', true);
+    mapper.key('R', false);
+    mapper.setControlScheme(Scheme::Default);
+    auto pad = mapper.sample(tick);
+    require(pad.buttons == 0 && pad.leftY < 0, "scheme change replayed a held or queued action");
+    mapper.key(VK_SPACE, false);
+    mapper.key(VK_SPACE, true);
+    mapper.setControlScheme(Scheme::Default);
+    require(mapper.sample(tick).buttons == Pad::Cross, "reapplying scheme dropped a held key");
+
+    mapper.reset(); // Focus loss or F10.
+    pad = mapper.sample(tick);
+    require(pad.leftY == 0 && pad.buttons == 0, "capture release did not neutralize input");
+    expectTap(mapper, VK_SPACE, Pad::Cross);
+    mapper.restoreDrivingMode(true);
+    mapper.key('B', true); // Select the lowest throttle gear.
+    mapper.key('W', true);
+    mapper.key('X', true);
+    mapper.setControlScheme(Scheme::Classic);
+    pad = mapper.sample(tick);
+    require(mapper.driving() && pad.r2 == 89 && pad.buttons == 0, "vehicle scheme change affected throttle or headlights");
+    mapper.key('X', false);
+    expectTap(mapper, 'X', Pad::Square);
+}
+
+void checkVehicleEntryAndExit() {
+    Mapper mapper;
+    mapper.setControlScheme(Scheme::Default);
+    veyra::remoteplay::ControllerFeedback feedback;
+    feedback.triggers = true;
+    feedback.leftTrigger[0] = feedback.rightTrigger[0] = 0x05;
+    mapper.updateVehicleFeedback(feedback, 0, true);
+    mapper.key('E', true);
+    mapper.key('W', true);
+    mapper.updateVehicleFeedback({}, 1, true);
+    mapper.sample(tick);
+    feedback.leftTrigger = feedback.rightTrigger = {0x21, 0xff, 0x03};
+    require(mapper.updateVehicleFeedback(feedback, 2, true), "trigger feedback did not select vehicle controls");
+    require(mapper.sample(tick).r2 == 255, "automatic entry lost held throttle");
+    expectTap(mapper, 'X', Pad::Circle);
+    expectTap(mapper, 'F', Pad::Triangle);
+    require(!mapper.driving(), "exit did not restore foot controls");
+    expectTap(mapper, VK_SPACE, Pad::Cross);
+}
+}
+
+int main() {
+    try {
+        checkBindings(Scheme::Classic);
+        checkBindings(Scheme::Default);
+        checkChangingScheme();
+        checkVehicleEntryAndExit();
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+    std::cout << "PS5 Classic and Default control schemes passed\n";
+}

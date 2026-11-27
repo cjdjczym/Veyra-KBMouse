@@ -813,6 +813,7 @@ Window {
             : root.ps5ReconnectOnClick ? qsTr("PS5 手柄控制已断开 · 点击画面重连") : ""
         captured: root.ps5PlayerPage && veyra.ps5KeyboardMouseCaptured
         driving: veyra.ps5KeyboardMouseDriving
+        schemeLabel: veyra.preferences.ps5ControlScheme === "default" ? qsTr("默认（1/3）") : qsTr("经典（2/3）")
         throttleGear: veyra.ps5KeyboardMouseThrottleGear
         calibrationHint: veyra.ps5LookCalibrationHint
         availableWidth: Math.max(0, videoHost.width - 32)

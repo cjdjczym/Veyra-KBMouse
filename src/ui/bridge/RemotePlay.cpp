@@ -389,6 +389,7 @@ bool QmlPlayerBridge::ps5KeyboardMouseCapture(bool on) {
     auto& i = *impl_;
     if (!on) return !i.ps5InputCapture || i.ps5InputCapture->capture(false);
     if (!ps5KeyboardMouseEnabled() || !ps5KeyboardMouseReady() || !i.videoWindow || moonlightCaptured()) return false;
+    applyPreference(QStringLiteral("ps5ControlScheme"));
     applyPreference(QStringLiteral("ps5MouseLookSpeed"));
     applyPreference(QStringLiteral("ps5MouseAimSpeed"));
     applyPreference(QStringLiteral("ps5PrecisionSmoothing"));

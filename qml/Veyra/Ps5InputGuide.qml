@@ -13,6 +13,7 @@ Rectangle {
     property string connectionHint: ""
     property bool captured: false
     property bool driving: false
+    property string schemeLabel: ""
     property int throttleGear: 3
     property string calibrationHint: ""
     property bool expanded: false
@@ -168,7 +169,8 @@ Rectangle {
                 id: mode
                 objectName: "ps5-input-guide-mode"
                 Layout.fillWidth: true
-                text: guide.connectionHint || (guide.armed ? qsTr("点击画面接管键鼠") : guide.calibrationHint || guide.modeLabel)
+                text: guide.connectionHint || (guide.armed ? qsTr("点击画面接管键鼠") : guide.calibrationHint ||
+                      (guide.expanded && guide.schemeLabel ? guide.modeLabel + " · " + guide.schemeLabel : guide.modeLabel))
                 color: Theme.t1
                 font.family: Theme.fontUi
                 font.pixelSize: 13
@@ -227,6 +229,7 @@ Rectangle {
             Layout.fillWidth: true
             entries: [
                 [qsTr("移动 / 奔跑 / 蹲下"), "WASD / Shift / Ctrl"],
+                [qsTr("跳跃攀爬 / 近战格挡闪避"), qsTr("空格")],
                 [qsTr("瞄准 / 开火"), qsTr("鼠标右键 / 左键")],
                 [qsTr("掩护 / 互动"), qsTr("Q / F 或 E")],
                 [qsTr("换弹 / 近战"), "R / G"],
@@ -254,7 +257,7 @@ Rectangle {
                     [qsTr("离开载具"), "F"]
                 ].concat(guide.fullscreen ? [
                     [qsTr("前倾 / 后仰"), qsTr("左 Shift / 左 Ctrl")],
-                    [qsTr("喇叭 / 车灯"), "E / X"],
+                    [qsTr("喇叭 / 车灯（长按低头）"), "E / X"],
                     [qsTr("左灯 / 右灯"), "1 / 3"],
                     [qsTr("电台 / 载具菜单"), qsTr("长按 Q · 滚轮切台")],
                     [qsTr("拔／收枪 · 开火"), qsTr("点按 Tab · 左键")],
@@ -279,7 +282,8 @@ Rectangle {
             Layout.fillWidth: true
             heading: qsTr("通用")
             entries: [
-                [qsTr("确认（×）"), "T / Enter"],
+                [qsTr("确认（×） / 返回（○）"), "T/Enter · Backspace"],
+                [qsTr("鼠标侧键 4 / 5"), "○ / □"],
                 [qsTr("十字键"), qsTr("方向键 · 滚轮上下")],
                 [qsTr("十字键下 / 右"), qsTr("Z / 长按左 Alt")],
                 [qsTr("暂停 / 触摸板"), "Esc / V"],

@@ -6,6 +6,7 @@
 #include <bitset>
 #include <cmath>
 #include <optional>
+#include <span>
 #include <utility>
 #include <windows.h>
 
@@ -15,12 +16,13 @@
 
 namespace veyra::ui {
 
-// GTA's Classic layout. The game receives one ordinary DualSense input state
-// on each existing Remote Play controller tick.
+// The game receives one ordinary DualSense input state per Remote Play controller tick.
 class Ps5KeyboardMouse {
     using Pad = remoteplay::ControllerState;
 
 public:
+    enum class ControlScheme { Classic, Default };
+
     struct MouseMotion {
         double x = 0;
         double y = 0;
@@ -132,6 +134,16 @@ public:
     void setAimSpeedPercent(int percent) { aimSpeedPercent_ = std::clamp(percent, 50, 300); }
     void setPrecisionSmoothing(bool enabled) { smoothPrecision_ = enabled; }
 
+    void setControlScheme(ControlScheme scheme) {
+        if (scheme == controlScheme_) return;
+        // A key held across a settings change must not start a different action.
+        for (const auto& binding : schemeBindings()) {
+            held_.reset(binding.key);
+            pressed_.reset(binding.key);
+        }
+        controlScheme_ = scheme;
+    }
+
     void setMouseStartPercent(int percent) {
         // Keep the low-speed segment below the first measured anchor (40%).
         startDeflection_ = std::clamp(percent, 0, 30) / 100.0;
@@ -151,6 +163,7 @@ public:
         auto vehicleEntry = vehicleEntry_;
         vehicleEntry.cancel();
         const bool driving = driving_;
+        const auto scheme = controlScheme_;
         *this = {};
         lookSpeedPercent_ = lookSpeed;
         aimSpeedPercent_ = aimSpeed;
@@ -159,6 +172,7 @@ public:
         startDeflection_ = start;
         vehicleEntry_ = vehicleEntry;
         driving_ = driving;
+        controlScheme_ = scheme;
     }
     bool driving() const { return driving_; }
     int throttleGear() const { return throttleGear_; }
@@ -211,6 +225,11 @@ public:
         for (const auto& [vk, button] : buttons) {
             if (keys[vk]) pad.buttons |= button;
         }
+        for (const auto& binding : schemeBindings()) {
+            if (keys[binding.key]) {
+                pad.buttons |= controlScheme_ == ControlScheme::Default ? binding.defaultButton : binding.classicButton;
+            }
+        }
         // Give a quick touchpad tap time to reach the game even after the finger lifts.
         if (std::exchange(touchpadPressed_, false)) touchpadTimeLeft_ = 0.040;
         else touchpadTimeLeft_ = std::max(0.0, touchpadTimeLeft_ - seconds);
@@ -224,12 +243,10 @@ public:
             if (keys[VK_RBUTTON]) pad.buttons |= Pad::Up;
             if (keys[VK_SPACE]) pad.buttons |= Pad::Cross;
             if (keys['E'] || keys['G']) pad.buttons |= Pad::L3;
-            if (keys['X']) pad.buttons |= Pad::Square;
             if (keys[VK_LBUTTON]) pad.buttons |= Pad::R1;
             if (keys['1'] || keys['Q']) pad.buttons |= Pad::Left;
             if (keys['3']) pad.buttons |= Pad::Right;
-            // Aircraft yaw is on the face buttons in Classic. Keep it separate
-            // from the shared A/D left-stick input for ground steering.
+            // Both schemes use Square/Circle for aircraft yaw and the left stick for roll.
             if (keys[VK_NUMPAD7] || keys['U']) pad.buttons |= Pad::Square;
             if (keys[VK_NUMPAD9] || keys['O']) pad.buttons |= Pad::Circle;
         } else {
@@ -237,10 +254,6 @@ public:
             pad.r2 = keys[VK_LBUTTON] ? 255 : 0;
             if (keys['Q']) pad.buttons |= Pad::R1;
             if (keys['E']) pad.buttons |= Pad::Triangle;
-            if (keys[VK_SHIFT] || keys[VK_LSHIFT] || keys[VK_RSHIFT]) pad.buttons |= Pad::Cross;
-            if (keys[VK_SPACE]) pad.buttons |= Pad::Square;
-            if (keys[VK_CONTROL] || keys[VK_LCONTROL] || keys[VK_RCONTROL]) pad.buttons |= Pad::L3;
-            if (keys['G'] || keys['R']) pad.buttons |= Pad::Circle;
         }
 
         // The minigame requires absolute stick positions for as long as H is held.
@@ -295,6 +308,27 @@ public:
     }
 
 private:
+    struct SchemeBinding {
+        unsigned key;
+        Pad::Button classicButton;
+        Pad::Button defaultButton;
+    };
+    // Only action shortcuts change scheme. Menu keys and mouse side buttons
+    // always send the symbol shown in a game prompt.
+    static constexpr SchemeBinding onFootBindings[] = {
+        {VK_SHIFT, Pad::Cross, Pad::L3}, {VK_LSHIFT, Pad::Cross, Pad::L3}, {VK_RSHIFT, Pad::Cross, Pad::L3},
+        {VK_SPACE, Pad::Square, Pad::Cross}, // Jump / climb or melee block / dodge
+        {VK_CONTROL, Pad::L3, Pad::Circle}, {VK_LCONTROL, Pad::L3, Pad::Circle}, {VK_RCONTROL, Pad::L3, Pad::Circle},
+        {'G', Pad::Circle, Pad::Square}, {'R', Pad::Circle, Pad::Square}, // Melee / reload by context
+    };
+    static constexpr SchemeBinding vehicleBindings[] = {
+        {'X', Pad::Square, Pad::Circle}, // Headlights / duck, bunnyhop on a bicycle
+    };
+    std::span<const SchemeBinding> schemeBindings() const {
+        if (driving_) return vehicleBindings;
+        return onFootBindings;
+    }
+
     // The stream supplies controller inputs, so menu entry follows the game's default hold gesture.
     static constexpr double menuHoldSeconds = 0.50;
     static constexpr double loadoutRadius = 128.0;
@@ -390,6 +424,7 @@ private:
     double partnerWait_ = 0.0;
     double partnerMinLeft_ = 0.0;
     bool driving_ = false;
+    ControlScheme controlScheme_ = ControlScheme::Classic;
     int throttleGear_ = fullThrottleGear;
     Ps5VehicleEntryDetector vehicleEntry_;
 };

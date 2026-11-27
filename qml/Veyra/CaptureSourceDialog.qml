@@ -519,13 +519,13 @@ DialogLayer {
         VRow {
             visible: captureDialog.pcOn
             label: qsTr("键鼠模拟手柄（实验）")
-            hint: qsTr("适配 GTA VI「经典 2/3」键位。PS5 手柄控制连接后点击画面接管，F1 查看键位，F10 释放。")
+            hint: qsTr("在键鼠设置中选择 GTA VI 控制方案。连接 PS5 后点击画面接管，F1 查看键位，F10 释放。")
             hintBelow: true
             RowLayout {
                 spacing: 10
                 VButton {
                     objectName: "capture-open-mouse-settings"
-                    text: qsTr("鼠标设置"); ghost: true
+                    text: qsTr("键鼠设置"); ghost: true
                     onClicked: dialogHost.openPs5InputSettings()
                 }
                 VSwitch {

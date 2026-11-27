@@ -4,7 +4,7 @@ DialogLayer {
     id: mouseSettings
     objectName: "ps5-input-settings-dialog"
     key: "ps5-input"
-    title: qsTr("PS5 鼠标设置")
+    title: qsTr("PS5 键鼠设置")
     sub: qsTr("PS5 串流和采集卡共用，修改即时保存。")
     glyph: "gamepad"
     dialogWidth: 680
@@ -18,6 +18,17 @@ DialogLayer {
         onActivated: mouseSettings.dialogHost.close()
     }
     DialogGroup {
+        VRow {
+            label: qsTr("GTA VI 控制方案")
+            hint: qsTr("与游戏内「设置 → 控制方案」的选项保持一致。")
+            VSelect {
+                objectName: "ps5-control-scheme"
+                options: [{ id: "default", label: qsTr("默认（1/3）") },
+                          { id: "classic", label: qsTr("经典（2/3）") }]
+                value: (veyra.preferences.ps5ControlScheme === "default" ? options[0] : options[1]).label
+                onPicked: id => veyra.setPreference("ps5ControlScheme", id)
+            }
+        }
         VRow {
             label: qsTr("鼠标环顾速度")
             hint: qsTr("徒步和驾驶共用。全屏徒步时 F2 校准转速，F3 校准低速，F10 取消。")
