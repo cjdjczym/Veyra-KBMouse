@@ -1,6 +1,6 @@
 #pragma once
 #include "RemotePlaySource.h"
-#include "veyra/remoteplay/MouseLook.h"
+#include "veyra/remoteplay/ControllerSampler.h"
 #include "veyra/sink/CaptureAudioSession.h"
 #include <atomic>
 #include <condition_variable>
@@ -25,6 +25,7 @@ public:
     void close() noexcept override;
     void controller(remoteplay::ControllerState state, remoteplay::HostTime aimSweep = 0,
                     const remoteplay::MouseLookDelta* look = nullptr);
+    void setControllerSampler(remoteplay::ControllerSampler sampler);
     void loginPin(std::string pin);
     remoteplay::ControllerFeedback takeFeedback();
     remoteplay::SessionInbox::Snapshot sessionSnapshot() const;
@@ -69,6 +70,7 @@ private:
     remoteplay::SessionInbox::Snapshot snapshot_;
     std::shared_ptr<const remoteplay::SessionInbox> telemetryInbox_;
     remoteplay::ControllerState controller_;
+    remoteplay::ControllerSampler controllerSampler_;
     remoteplay::MouseLookSender mouseLook_;
     std::optional<remoteplay::MouseLookMode> controllerMouseLook_;
     std::deque<ControllerUpdate> pendingControllers_;

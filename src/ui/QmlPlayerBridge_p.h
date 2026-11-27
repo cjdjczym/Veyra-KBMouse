@@ -89,6 +89,7 @@
 #include "veyra/remoteplay/ProfileStore.h"
 #include "veyra/source/RemotePlaySource.h"
 #include "veyra/ui/Ps5InputCapture.h"
+#include "veyra/ui/Ps5CaptureState.h"
 #include "veyra/ui/Ps5KeyboardMouse.h"
 #endif
 #ifdef VEYRA_ENABLE_XBOX
@@ -504,7 +505,7 @@ struct QmlPlayerBridge::Impl {
     bool ps5ControlNoPair = false;           // switched on without a pairing; cleared once pairings exist
 #ifdef VEYRA_ENABLE_REMOTEPLAY
     remoteplay::ControllerInput controller;
-    Ps5KeyboardMouse ps5KeyboardMouse;
+    std::shared_ptr<Ps5CaptureState> ps5KeyboardMouse = std::make_shared<Ps5CaptureState>();
     static std::optional<Ps5LookCurve> decodeLookCurve(const QVariantList& rates) {
         Ps5LookCurve curve;
         if (rates.empty()) return Ps5MouseDefaults::lookCurve;

@@ -1,6 +1,8 @@
 #include "veyra/source/RemotePlaySessionSource.h"
 #include "veyra/remoteplay/ControllerInput.h"
 #include "veyra/ui/Ps5KeyboardMouse.h"
+#include "veyra/ui/Ps5CaptureState.h"
+#include "veyra/ui/Ps5RawMouse.h"
 #include "veyra/ui/Ps5VehicleEntryDetector.h"
 #include "veyra/remoteplay/Discovery.h"
 #include <string_view>
@@ -13,6 +15,7 @@ extern "C" {
 }
 #include <stdexcept>
 #include <algorithm>
+#include <vector>
 namespace veyra::source {
 struct RemotePlaySessionSourceTestAccess {
 static bool slowConsumer(){
@@ -123,6 +126,94 @@ static void aimDispatchTrace() {
         throw std::runtime_error("focus loss kept a stale sweep ID");
     std::cout << "AIM_DISPATCH_TRACE coalescing, repeated state and focus release passed\n";
 }
+static void independentMouseCapture() {
+    using namespace veyra;
+    const auto require = [](bool ok, const char* reason) { if (!ok) throw std::runtime_error(reason); };
+    // Windows permits only one raw mouse target per process. Confirm its queue
+    // belongs to a different thread without generating or reading any user input.
+    ui::Ps5RawMouse receiver;
+    const auto rawTarget = [] {
+        UINT count = 0;
+        GetRegisteredRawInputDevices(nullptr, &count, sizeof(RAWINPUTDEVICE));
+        std::vector<RAWINPUTDEVICE> devices(count);
+        if (count && GetRegisteredRawInputDevices(devices.data(), &count, sizeof(RAWINPUTDEVICE)) != UINT(-1))
+            for (const auto& d : devices) if (d.usUsagePage == 1 && d.usUsage == 2) return d.hwndTarget;
+        return HWND{};
+    };
+    for (int cycle = 0; cycle < 2; ++cycle) {
+        require(receiver.start([](int, int) {}), "raw mouse registration failed");
+        HWND target = rawTarget();
+        require(target && GetWindowThreadProcessId(target, nullptr) != GetCurrentThreadId(),
+                "raw input is still routed to the GUI thread");
+        receiver.stop();
+        require(!rawTarget(), "raw mouse registration survived release");
+    }
+    // No GUI polls for this entire replay. The source consumes four 1 ms HID
+    // reports at each 4 ms send, including across its 100 ms stale-input limit.
+    const auto window = reinterpret_cast<HWND>(1);
+    for (bool ads : {false, true}) for (int start : {0, 30}) {
+        ui::Ps5CaptureState input;
+        const auto generation = input.begin(window);
+        input.edit([&](auto& mapper) {
+            mapper.setControlScheme(ui::Ps5KeyboardMouse::ControlScheme::Default);
+            mapper.setLookSpeedPercent(300);
+            mapper.setAimSpeedPercent(300);
+            mapper.setMouseStartPercent(start);
+            mapper.mouseButton(3, ads);
+        });
+        RemotePlaySessionSource session;
+        HWND foreground = window;
+        session.setControllerSampler([&](remoteplay::HostTime now) {
+            auto s = input.sample(generation, now, foreground, [](unsigned) { return true; });
+            return remoteplay::ControllerSample{s.pad, s.motion.lookDelta};
+        });
+        remoteplay::HostTime now = 10'000'000;
+        const auto tick = [&](int dx) {
+            for (int i = 0; i < 4; ++i) input.move(dx, 0, foreground);
+            now += remoteplay::MouseLookSender::tick;
+            return session.takeControllerLocked(now);
+        };
+        for (int i = 0; i < 400; ++i)
+            require(tick(1).rightX > 0, "continuous motion recentered while the GUI was stalled");
+        require(tick(-1).rightX <= 0 && tick(-1).rightX < 0,
+                "reversal continued in the previous direction");
+        for (int i = 0; i < 8; ++i) tick(0);
+        require(tick(0).rightX == 0, "mouse stop left a stuck stick");
+        for (int interval : {2, 4, 5}) {
+            for (int i = 0; i < 120; ++i) {
+                // The same counts/second at 125, 62.5 and 50 mouse reports/s.
+                const auto report = tick(i % interval == 0 ? interval : 0);
+                if (i >= 2 * interval) require(report.rightX > 0, "low-rate mouse pulsed to neutral");
+            }
+            for (int i = 0; i < 8; ++i) tick(0);
+            require(tick(0).rightX == 0, "low-rate mouse stop left a stuck stick");
+        }
+        tick(1);
+        foreground = nullptr;
+        require(tick(1) == remoteplay::ControllerState{}, "focus loss leaked captured motion");
+        foreground = window;
+        require(tick(1) == remoteplay::ControllerState{}, "focus return rearmed an expired capture");
+        input.end();
+        input.begin(window);
+        require(tick(1) == remoteplay::ControllerState{}, "old session consumed a newer capture");
+        session.setControllerSampler({});
+        require(tick(1) == remoteplay::ControllerState{}, "release left captured input attached");
+    }
+    ui::Ps5CaptureState stalled;
+    const auto generation = stalled.begin(window);
+    stalled.edit([](auto& mapper) { mapper.key('W', true); });
+    remoteplay::HostTime now = 10'000'000;
+    stalled.guiPoll(now);
+    for (int i = 0; i < 30; ++i) {
+        stalled.move(4, 0, window);
+        now += remoteplay::MouseLookSender::tick;
+        const auto s = stalled.sample(generation, now, window, [](unsigned) { return false; });
+        require(s.motion.x == 4, "stale keyboard release interrupted raw motion");
+        require((s.pad.leftY != 0) == (i < 24), "lost key-up stuck during GUI stall");
+    }
+    std::cout << "PS5_MOUSE_CAPTURE raw_thread=separate continuous=1600 neutral=0 stop/reverse/focus/release=pass\n";
+}
+
 static void mouseLookDispatch() {
     using Sender = remoteplay::MouseLookSender;
     using Pad = remoteplay::ControllerState;
@@ -879,6 +970,7 @@ int main(int argc,char** argv){
     if(!veyra::remoteplay::discoverLocalPs5(cancelled.get_token()).hosts.empty())return 6;
     veyra::source::RemotePlaySessionSourceTestAccess::mailbox();
     veyra::source::RemotePlaySessionSourceTestAccess::aimDispatchTrace();
+    veyra::source::RemotePlaySessionSourceTestAccess::independentMouseCapture();
     veyra::source::RemotePlaySessionSourceTestAccess::mouseLookDispatch();
     vehicleFlightBindings();
     vehicleEntryDetection();

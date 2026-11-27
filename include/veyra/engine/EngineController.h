@@ -18,6 +18,9 @@
 #include "veyra/sink/CaptureAudioSession.h"
 #include "veyra/sink/HdmiBitstreamOutput.h"
 #include "veyra/remoteplay/SessionInbox.h"
+#ifdef VEYRA_ENABLE_REMOTEPLAY
+#include "veyra/remoteplay/ControllerSampler.h"
+#endif
 #ifdef VEYRA_ENABLE_MOONLIGHT
 #include "veyra/source/MoonlightSessionSource.h"
 #endif
@@ -252,6 +255,7 @@ public:
 #ifdef VEYRA_ENABLE_REMOTEPLAY
     void openRemotePlay(HWND, source::RemotePlayConnectDesc, PlayerOptions);
     remoteplay::ControllerFeedback remotePlayFeedback();
+    bool setRemotePlayControllerSampler(remoteplay::ControllerSampler sampler);
     void remotePlayController(const remoteplay::ControllerState&);
     void remotePlayController(const remoteplay::ControllerState&, remoteplay::HostTime aimSweep,
                               const remoteplay::MouseLookDelta* look = nullptr);

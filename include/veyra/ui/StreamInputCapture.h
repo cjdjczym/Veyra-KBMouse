@@ -26,6 +26,8 @@ signals:
     void releaseRequested();   // release shortcut used (capture is already released)
 protected:
     StreamInputCapture(moonlight::InputRouter::Hotkeys hotkeys, const char* logCategory);
+    virtual bool startRawMouse(HWND window);
+    virtual void stopRawMouse();
     virtual void captureStarted() {}
     virtual void captureEnded() = 0;
     virtual bool filterInput(const MSG& msg, qintptr* result) = 0;

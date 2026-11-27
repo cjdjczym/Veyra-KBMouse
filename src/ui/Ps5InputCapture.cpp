@@ -4,7 +4,7 @@
 #include <utility>
 
 #include "veyra/Log.h"
-#include "veyra/ui/Ps5KeyboardMouse.h"
+#include "veyra/ui/Ps5CaptureState.h"
 
 namespace veyra::ui {
 namespace {
@@ -50,7 +50,7 @@ bool registerTouchpadThread(bool enable) {
 }
 }
 
-Ps5InputCapture::Ps5InputCapture(Ps5KeyboardMouse& keyboardMouse, std::function<bool(Ps5CalibrationKey)> canCalibrate)
+Ps5InputCapture::Ps5InputCapture(Ps5CaptureState& keyboardMouse, std::function<bool(Ps5CalibrationKey)> canCalibrate)
     : StreamInputCapture(moonlight::InputRouter::Hotkeys::Disabled, "remoteplay-input"),
       keyboardMouse_(keyboardMouse), canCalibrate_(std::move(canCalibrate)) {}
 
@@ -78,14 +78,19 @@ void Ps5InputCapture::setLocalShortcuts(const QVariantMap& shortcuts) {
     fullscreen_ = Shortcut::fromSequence(QKeySequence(shortcuts.value("fullscreen").toString(), QKeySequence::PortableText));
 }
 
-double Ps5InputCapture::secondsSinceSample() {
-    const auto elapsed = sampleClock_.nsecsElapsed();
-    sampleClock_.start();
-    return elapsed / 1e9;
+bool Ps5InputCapture::startRawMouse(HWND window) {
+    if (!rawMouse_.start([this](int dx, int dy) { keyboardMouse_.move(dx, dy, GetForegroundWindow()); })) return false;
+    generation_ = keyboardMouse_.begin(window);
+    return true;
+}
+
+void Ps5InputCapture::stopRawMouse() {
+    keyboardMouse_.end();
+    rawMouse_.stop();
 }
 
 void Ps5InputCapture::captureStarted() {
-    sampleClock_.start();
+    veyra::log::info("remoteplay-input", "PS5 mouse capture rawInput=worker sampleClock=session");
     touchpadRegistered_ = registerTouchpadThread(true);
     touchpadClickSeen_ = false;
     veyra::log::info("remoteplay-input", touchpadRegistered_ ? "touchpad source detection enabled"
@@ -98,7 +103,6 @@ void Ps5InputCapture::captureEnded() {
         registerTouchpadThread(false);
         touchpadRegistered_ = false;
     }
-    keyboardMouse_.reset();
 }
 
 bool Ps5InputCapture::filterInput(const MSG& msg, qintptr* result) {
@@ -116,7 +120,7 @@ bool Ps5InputCapture::filterInput(const MSG& msg, qintptr* result) {
     case WM_LBUTTONDOWN: case WM_LBUTTONDBLCLK: case WM_LBUTTONUP: {
         INPUT_MESSAGE_SOURCE source{};
         if (!GetCurrentInputMessageSource(&source) || source.deviceType != IMDT_TOUCHPAD) break;
-        keyboardMouse_.touchpadButton(msg.message != WM_LBUTTONUP);
+        keyboardMouse_.edit([&](auto& m) { m.touchpadButton(msg.message != WM_LBUTTONUP); });
         if (msg.message != WM_LBUTTONUP && !touchpadClickSeen_) {
             touchpadClickSeen_ = true;
             veyra::log::info("remoteplay-input", "received touchpad-originated click");
@@ -155,7 +159,7 @@ bool Ps5InputCapture::filterKey(const MSG& msg, qintptr* result) {
         }
         // Mode switching clears the old controls. Wait for a fresh physical press.
         if (msg.lParam & (1L << 30)) return consume();
-        if (vk != VK_MENU && vk != VK_LMENU) keyboardMouse_.cancelPendingPartner();
+        if (vk != VK_MENU && vk != VK_LMENU) keyboardMouse_.edit([](auto& m) { m.cancelPendingPartner(); });
 
         const auto mods = messageModifiers(msg);
         if (vk == VK_F10) {
@@ -209,10 +213,9 @@ void Ps5InputCapture::key(uint32_t virtualKey, uint32_t scanCode, bool extended,
     else if (virtualKey == VK_CONTROL) virtualKey = extended ? VK_RCONTROL : VK_LCONTROL;
     else if (virtualKey == VK_SHIFT)
         virtualKey = MapVirtualKeyW(scanCode, MAPVK_VSC_TO_VK_EX) == VK_RSHIFT ? VK_RSHIFT : VK_LSHIFT;
-    keyboardMouse_.key(virtualKey, down);
+    keyboardMouse_.edit([&](auto& m) { m.key(virtualKey, down); });
 }
-void Ps5InputCapture::mouseMove(int dx, int dy) { keyboardMouse_.mouseMove(dx, dy); }
-void Ps5InputCapture::mouseButton(int button, bool down) { keyboardMouse_.mouseButton(button, down); }
-void Ps5InputCapture::scroll(int delta, bool horizontal) { if (!horizontal) keyboardMouse_.scroll(delta); }
+void Ps5InputCapture::mouseButton(int button, bool down) { keyboardMouse_.edit([&](auto& m) { m.mouseButton(button, down); }); }
+void Ps5InputCapture::scroll(int delta, bool horizontal) { if (!horizontal) keyboardMouse_.edit([&](auto& m) { m.scroll(delta); }); }
 
 } // namespace veyra::ui

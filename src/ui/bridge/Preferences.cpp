@@ -360,28 +360,40 @@ void QmlPlayerBridge::applyPreference(const QString& key) {
 #ifdef VEYRA_ENABLE_REMOTEPLAY
     if (key == QLatin1String("ps5ControlScheme")) {
         using Scheme = Ps5KeyboardMouse::ControlScheme;
-        impl_->ps5KeyboardMouse.setControlScheme(impl_->prefString("ps5ControlScheme") == QLatin1String("default")
+        impl_->ps5KeyboardMouse->edit([&](auto& m) {
+            m.setControlScheme(impl_->prefString("ps5ControlScheme") == QLatin1String("default")
                                                  ? Scheme::Default : Scheme::Classic);
+        });
         return;
     }
     if (key == QLatin1String("ps5LookRates")) {
-        impl_->ps5KeyboardMouse.lookCurve = Impl::decodeLookCurve(impl_->prefs.value(key).toList()).value_or(Ps5MouseDefaults::lookCurve);
+        impl_->ps5KeyboardMouse->edit([&](auto& m) {
+            m.lookCurve = Impl::decodeLookCurve(impl_->prefs.value(key).toList()).value_or(Ps5MouseDefaults::lookCurve);
+        });
         return;
     }
     if (key == QLatin1String("ps5MouseAimSpeed")) {
-        impl_->ps5KeyboardMouse.setAimSpeedPercent(impl_->prefInt("ps5MouseAimSpeed", Ps5MouseDefaults::aimSpeed));
+        impl_->ps5KeyboardMouse->edit([&](auto& m) {
+            m.setAimSpeedPercent(impl_->prefInt("ps5MouseAimSpeed", Ps5MouseDefaults::aimSpeed));
+        });
         return;
     }
     if (key == QLatin1String("ps5PrecisionSmoothing")) {
-        impl_->ps5KeyboardMouse.setPrecisionSmoothing(impl_->prefBool("ps5PrecisionSmoothing", Ps5MouseDefaults::precisionSmoothing));
+        impl_->ps5KeyboardMouse->edit([&](auto& m) {
+            m.setPrecisionSmoothing(impl_->prefBool("ps5PrecisionSmoothing", Ps5MouseDefaults::precisionSmoothing));
+        });
         return;
     }
     if (key == QLatin1String("ps5MouseLookSpeed")) {
-        impl_->ps5KeyboardMouse.setLookSpeedPercent(impl_->prefInt("ps5MouseLookSpeed", Ps5MouseDefaults::lookSpeed));
+        impl_->ps5KeyboardMouse->edit([&](auto& m) {
+            m.setLookSpeedPercent(impl_->prefInt("ps5MouseLookSpeed", Ps5MouseDefaults::lookSpeed));
+        });
         return;
     }
     if (key == QLatin1String("ps5MouseStartPercent")) {
-        impl_->ps5KeyboardMouse.setMouseStartPercent(impl_->prefInt("ps5MouseStartPercent", Ps5MouseDefaults::startPercent));
+        impl_->ps5KeyboardMouse->edit([&](auto& m) {
+            m.setMouseStartPercent(impl_->prefInt("ps5MouseStartPercent", Ps5MouseDefaults::startPercent));
+        });
         return;
     }
 #endif

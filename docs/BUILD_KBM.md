@@ -29,3 +29,5 @@ The in-app update button opens this fork's release page for manual downloads. Th
 ## Test the GTA VI control schemes
 
 With Remote Play enabled, build `veyra_ps5_control_scheme_tests` and run `ctest --test-dir <build-directory> -R ps5-control-schemes --output-on-failure`. This exercises the keyboard-to-DualSense mapper on Windows without a PS5 connection.
+
+Build and run `veyra_remoteplay_boundary_tests.exe` to check captured mouse input. It verifies the Win32 raw mouse target belongs to a worker thread and replays motion through the session's 4 ms controller clock with no GUI polling. The cases cover both free look and aim, slow-reporting mice, reversal, stopping, focus loss and capture release. The executable needs the matching media DLLs on its search path.

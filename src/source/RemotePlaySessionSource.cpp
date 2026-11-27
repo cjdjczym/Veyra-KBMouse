@@ -106,7 +106,7 @@ std::wstring sessionFailureDetail(const remoteplay::NativeSnapshot& native, int 
 
 bool RemotePlaySessionSource::connect(RemotePlayConnectDesc desc) {
     close();
-    { std::lock_guard lock(mutex_); initialized_=started_=failed_=false; skipped_=publishedSequence_=0; recovery_={}; rates_={}; feedback_={}; controller_={}; controllerAimSweep_=0; mouseLook_={}; controllerMouseLook_.reset(); pendingControllers_.clear(); snapshot_={}; }
+    { std::lock_guard lock(mutex_); controllerSampler_={}; initialized_=started_=failed_=false; skipped_=publishedSequence_=0; recovery_={}; rates_={}; feedback_={}; controller_={}; controllerAimSweep_=0; mouseLook_={}; controllerMouseLook_.reset(); pendingControllers_.clear(); snapshot_={}; }
     owner_=std::jthread([this, request=std::move(desc)](std::stop_token stop) mutable { run(stop,std::move(request)); });
     std::unique_lock lock(mutex_);
     ready_.wait(lock,[&]{return initialized_;});
@@ -325,7 +325,7 @@ void RemotePlaySessionSource::run(std::stop_token stop, RemotePlayConnectDesc de
             ?std::format(L"PS5 正在释放上一个串流会话，等待后自动重试（{}/3）…",recovery.episodeRetries())
             :desc.controlOnly?std::format(L"PS5 手柄控制中断，正在重新连接（{}/3）…",recovery.episodeRetries())
             :std::format(L"串流中断，正在重新连接（{}/3）…",recovery.episodeRetries())};
-        latest_.reset();pendingControllers_.clear();controller_={};controllerAimSweep_=0;mouseLook_={};controllerMouseLook_.reset();feedback_={};
+        latest_.reset();controllerSampler_={};pendingControllers_.clear();controller_={};controllerAimSweep_=0;mouseLook_={};controllerMouseLook_.reset();feedback_={};
     }
     log::info("remoteplay-recovery",std::format("teardown begin attempt={} retry={} cancelled={}",recovery.reconnects(),retry,stop.stop_requested()));
     if(monitor.joinable()){monitor.request_stop();monitor.join();}
@@ -379,6 +379,17 @@ void RemotePlaySessionSource::close() noexcept {
     std::lock_guard lock(mutex_);latest_.reset();view_.reset();info_={};started_=false;
     SecureZeroMemory(pin_.data(),pin_.size());pin_.clear();
 }
+void RemotePlaySessionSource::setControllerSampler(remoteplay::ControllerSampler sampler) {
+    std::lock_guard lock(mutex_);
+    controllerSampler_ = std::move(sampler);
+    pendingControllers_.clear();
+    controller_ = {};
+    mouseLook_ = {};
+    controllerMouseLook_.reset();
+    controllerAimSweep_ = 0;
+    controllerStamp_ = remoteplay::monotonic100ns();
+}
+
 void RemotePlaySessionSource::controller(remoteplay::ControllerState state, remoteplay::HostTime aimSweep,
                                          const remoteplay::MouseLookDelta* look){
     std::lock_guard lock(mutex_);
@@ -440,6 +451,10 @@ void RemotePlaySessionSource::queueControllerLocked(remoteplay::ControllerState 
     pendingControllers_.push_back({controllerStamp_,std::move(state),{aimSweep},mouseLook});
 }
 remoteplay::ControllerState RemotePlaySessionSource::takeControllerLocked(remoteplay::HostTime now, AimDelivery* aim){
+    if (controllerSampler_) {
+        auto sample = controllerSampler_(now);
+        queueControllerLocked(std::move(sample.pad), sample.sweep, sample.look ? &*sample.look : nullptr, now);
+    }
     if(now-controllerStamp_>1000000){pendingControllers_.clear();controller_={};controllerAimSweep_=0;mouseLook_={};controllerMouseLook_.reset();}
     // Remove only expired states so a fresh press and release still reach the
     // console in order, even when the decoder owner has stalled.

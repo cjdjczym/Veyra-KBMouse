@@ -21,12 +21,21 @@ StreamInputCapture::~StreamInputCapture() {
     if (auto* app = QCoreApplication::instance()) app->removeNativeEventFilter(this);
 }
 
+bool StreamInputCapture::startRawMouse(HWND window) {
+    RAWINPUTDEVICE device{0x01, 0x02, 0, window};
+    return RegisterRawInputDevices(&device, 1, sizeof(device)) != FALSE;
+}
+
+void StreamInputCapture::stopRawMouse() {
+    RAWINPUTDEVICE device{0x01, 0x02, RIDEV_REMOVE, nullptr};
+    RegisterRawInputDevices(&device, 1, sizeof(device));
+}
+
 bool StreamInputCapture::capture(bool on) {
     if (on == captured_) return true;
     if (on) {
         if (!window_ || GetForegroundWindow() != window_) return false;
-        RAWINPUTDEVICE device{0x01, 0x02, 0, window_};   // generic desktop / mouse
-        if (!RegisterRawInputDevices(&device, 1, sizeof(device))) {
+        if (!startRawMouse(window_)) {
             veyra::log::warn(logCategory_,
                              "RegisterRawInputDevices failed; mouse capture not started");
             return false;
@@ -38,8 +47,7 @@ bool StreamInputCapture::capture(bool on) {
         SetCursor(nullptr);
     } else {
         captured_ = false;
-        RAWINPUTDEVICE device{0x01, 0x02, RIDEV_REMOVE, nullptr};
-        RegisterRawInputDevices(&device, 1, sizeof(device));
+        stopRawMouse();
         ClipCursor(nullptr);
         SetCursor(LoadCursorW(nullptr, IDC_ARROW));
         router_.reset();

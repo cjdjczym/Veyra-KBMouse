@@ -72,6 +72,7 @@ public:
         if (vk == VK_RBUTTON && down != held_[vk]) {
             if (!driving_) dx_ = dy_ = 0;
         }
+        if ((vk == 'E' || vk == 'F') && down && !held_[vk] && !driving_) interactSinceFeedback_ = true;
         if (down && !held_[vk]) pressed_.set(vk);
         held_.set(vk, down);
     }
@@ -103,6 +104,14 @@ public:
     }
 
     void cancelPendingPartner() { partnerSolo_ = false; }
+
+    // A blocked GUI can delay a legacy key-up message. Only release inputs
+    // previously accepted by the shortcut router, never infer a new press.
+    void releaseMissingKeys(bool (*down)(unsigned)) {
+        for (unsigned vk = 0; vk < held_.size(); ++vk)
+            if (held_[vk] && !down(vk)) key(vk, false);
+        if (touchpadHeld_ && !down(VK_LBUTTON)) touchpadButton(false);
+    }
 
     void touchpadButton(bool down) {
         if (calibration.active() || lowCalibration.active()) return;
@@ -178,14 +187,18 @@ public:
     int throttleGear() const { return throttleGear_; }
     void restoreDrivingMode(bool driving) { setDriving(driving); }
 
-    void clearVehicleFeedback() { vehicleEntry_.reset(); }
+    void clearVehicleFeedback() {
+        vehicleEntry_.reset();
+        interactSinceFeedback_ = false;
+    }
 
     bool updateVehicleFeedback(const remoteplay::ControllerFeedback& feedback,
                                remoteplay::HostTime now, bool captured) {
         using Input = Ps5VehicleEntryDetector::Input;
         auto input = Input::Inactive;
+        const bool interact = std::exchange(interactSinceFeedback_, false);
         if (captured && !driving_ && !calibration.active() && !lowCalibration.active()) {
-            input = (pressed_['F'] || pressed_['E']) ? Input::InteractPressed : Input::OnFoot;
+            input = interact ? Input::InteractPressed : Input::OnFoot;
         }
         if (!vehicleEntry_.update(input, feedback, now)) return false;
         setDriving(true, true);
@@ -308,6 +321,7 @@ public:
     }
 
 private:
+    bool interactSinceFeedback_ = false;
     struct SchemeBinding {
         unsigned key;
         Pad::Button classicButton;
@@ -378,6 +392,7 @@ private:
         // Carry physical movement holds into the driving mapping on automatic entry.
         // Options has the same meaning in both modes.
         const auto previousHeld = held_;
+        interactSinceFeedback_ = false;
         const bool optionsPressed = confirmedEntry && pressed_[VK_ESCAPE];
         held_.reset();
         held_.set(VK_MBUTTON, previousHeld[VK_MBUTTON]);

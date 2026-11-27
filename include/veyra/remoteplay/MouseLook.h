@@ -99,6 +99,7 @@ struct MouseLookDelta {
     MouseLookMode mode = MouseLookMode::OnFoot;
     double inputSeconds = .008;
     bool smoothPrecision = true;
+    bool sampledOnSender = false;
     double maxRate() const { return mode == MouseLookMode::Aim ? 1.0 : curve.rates.back(); }
 
     double stickForRate(double rate) const {
@@ -175,9 +176,22 @@ public:
         // Clip only the travel that was impossible during this producer sample.
         // A 12 ms sample can legitimately contain more than 8 ms of travel.
         const double length = std::hypot(input.xTravel, input.yTravel);
-        const double limit = input.maxRate() * std::clamp(input.inputSeconds, 0.0, .024);
+        double producerSeconds = std::clamp(input.inputSeconds, 0.0, .024);
+        playTicks_ = 2;
+        if (input.sampledOnSender && lastInput_) {
+            // A 125 Hz (or slower) mouse can leave several real sender ticks
+            // empty. Play measured travel over its report interval. A pause
+            // exceeding 20 ms starts a new stroke on the normal short window.
+            const auto gap = now - lastInput_;
+            const auto ticks = std::lround(double(gap) / tick);
+            if (gap > 0 && ticks <= 5) {
+                producerSeconds = std::max(producerSeconds, double(gap) / 1e7);
+                playTicks_ = std::clamp<long>(ticks, 2, 5);
+            }
+        }
+        const double limit = input.maxRate() * producerSeconds;
         const double scale = std::min(1.0, limit / length);
-        producerSeconds_ += std::clamp(input.inputSeconds, 0.0, .024);
+        producerSeconds_ += producerSeconds;
         pending_.xTravel += input.xTravel * scale;
         pending_.yTravel += input.yTravel * scale;
         requestedX_ += input.xTravel;
@@ -195,7 +209,13 @@ public:
         const HostTime phase = std::abs(interval - tick) <= phaseTolerance ? now % tick : 0;
         if (now >= releaseAt_) {
             const double elapsed = std::exchange(producerSeconds_, 0.0);
-            if (pending_.smoothPrecision)
+            if (playTicks_ > 2) {
+                // The longer window already spreads sparse travel. Preserve
+                // outstanding precision travel without adding another tail.
+                pending_.xTravel += precision_.next.x + precision_.following.x;
+                pending_.yTravel += precision_.next.y + precision_.following.y;
+                precision_ = {};
+            } else if (pending_.smoothPrecision)
                 precision_.distribute(pending_.xTravel, pending_.yTravel, elapsed, pending_.maxRate(), now,
                                       pending_.mode != MouseLookMode::Aim, lastInput_);
             // Account for how long the last state was actually held. Recover
@@ -218,7 +238,7 @@ public:
             pending_.xTravel = pending_.yTravel = 0;
             // Both the deadline and rate use the session owner's 4 ms grid.
             // A late first send has less time before the planned release.
-            releaseAt_ = (now / tick + 2) * tick;
+            releaseAt_ = (now / tick + playTicks_) * tick;
             remaining_ = length;
             const double windowCapacity = pending_.maxRate() * double(releaseAt_ + phase - now) / 1e7;
             const double tailCapacity = pending_.maxRate() * (2 * tick / 1e7);
@@ -329,6 +349,7 @@ private:
         }
     } precision_;
     double producerSeconds_ = 0;
+    long playTicks_ = 2;
     MouseLookDelta pending_;
     HostTime releaseAt_ = 0, lastSample_ = 0, lastSend_ = 0, lastInput_ = 0, pendingSince_ = 0;
     double remaining_ = 0, rate_ = 0, unitX_ = 0, unitY_ = 0;
