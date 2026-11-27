@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 298" width="1120" height="596">
+  <title>GTA VI 默认 1/3 · 键鼠手柄对照</title>
+  <desc>白字为徒步和瞄准，金字为驾驶时替换的按键。左侧方向键对应十字键。
+  左摇杆 WASD，按下 Shift；右摇杆鼠标，按下 C。肩键 Tab、Q，扳机鼠标右键、左键。
+  三角 E/F，方块 G/R，圆圈 Ctrl，叉键 Space。触摸板 V，选项 Esc。
+  驾驶中 S/W 对应扳机，左键对应 R1，F 离开，U 和 X/O 对应方块和圆圈，E/G 按左摇杆。</desc>
+  <defs>
+    <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#f2f4f6"/><stop offset=".57" stop-color="#cdd3da"/><stop offset="1" stop-color="#a7b0bc"/>
+    </linearGradient>
+    <linearGradient id="inlay" x2="0" y2="1">
+      <stop stop-color="#374151"/><stop offset="1" stop-color="#18212e"/>
+    </linearGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#27313f" stroke="#101923" stroke-width="4" d="M58 58 Q66 19 87 13 Q115 3 151 11 Q165 15 171 40 L155 61 Z M502 58 Q494 19 473 13 Q445 3 409 11 Q395 15 389 40 L405 61 Z"/>
+    <path fill="url(#shell)" stroke="#26313d" stroke-width="4.5" d="M25 278 C10 277 4 268 5 245 C7 195 22 117 43 74 Q54 50 78 44 C123 30 182 30 222 35 Q281 39 338 35 C378 30 437 30 482 44 Q506 50 517 74 C538 117 553 195 555 245 C556 268 550 277 535 278 C526 279 518 270 507 254 L463 192 C453 178 437 174 420 179 L379 206 Q355 228 330 223 Q280 215 230 223 Q205 228 181 206 L140 179 C123 174 107 178 97 192 L53 254 C42 270 34 279 25 278 Z"/>
+    <path fill="url(#inlay)" stroke="#242e39" stroke-width="2" d="M147 66 Q195 44 280 53 Q365 44 413 66 L389 135 Q386 148 411 164 Q427 178 420 194 Q411 216 377 212 Q356 235 325 225 Q280 217 235 225 Q204 235 183 212 Q149 216 140 194 Q133 178 149 164 Q174 148 171 135 Z"/>
+    <path fill="#aeb9c7" stroke="#465466" stroke-width="2" d="M173 57 Q192 48 280 49 Q368 48 387 57 L372 117 Q370 125 359 126 Q280 130 201 126 Q190 125 188 117 Z"/>
+    <path fill="#d9dfe5" stroke="#63748b" stroke-width="2" d="M175 53 Q192 44 280 45 Q368 44 385 53 L370 112 Q368 120 358 121 Q280 125 202 121 Q192 120 190 112 Z"/>
+    <path fill="none" stroke="#8f9eae" stroke-width="1.6" d="M14 249 Q25 207 44 181 M546 249 Q535 207 516 181"/>
+  </g>
+<rect x="69.0" y="3.0" width="90" height="38" rx="11" fill="#233041" stroke="#526276" stroke-width="1.6"/>
+<text x="114" y="22.5" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="17" fill="#fffefa">右键</text>
+<text x="114" y="38" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="15" fill="#ffd381">S</text>
+<rect x="401.0" y="3.0" width="90" height="38" rx="11" fill="#233041" stroke="#526276" stroke-width="1.6"/>
+<text x="446" y="22.5" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="17" fill="#fffefa">左键</text>
+<text x="446" y="38" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="15" fill="#ffd381">W</text>
+<rect x="64.0" y="43.5" width="84" height="27" rx="11" fill="#233041" stroke="#526276" stroke-width="1.6"/>
+<text x="106" y="63.46" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="19" fill="#fffefa">Tab</text>
+<rect x="412.0" y="39.5" width="84" height="35" rx="11" fill="#233041" stroke="#526276" stroke-width="1.6"/>
+<text x="454" y="57.5" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="17" fill="#fffefa">Q</text>
+<text x="454" y="73" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="15" fill="#ffd381">左键</text>
+<rect x="252.5" y="67.5" width="55" height="35" rx="11" fill="#233041" stroke="#526276" stroke-width="1.6"/>
+<text x="280" y="92.82" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="23" fill="#fffefa">V</text>
+<rect x="140.5" y="70.0" width="27" height="18" rx="9.0" fill="#233041" stroke="#526276" stroke-width="1.6"/>
+<text x="154" y="83.42" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="13" fill="#fffefa">—</text>
+<rect x="383.5" y="68.0" width="43" height="22" rx="11" fill="#233041" stroke="#526276" stroke-width="1.6"/>
+<text x="405" y="84.44" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="16" fill="#fffefa">Esc</text>
+<path fill="#94a0af" d="M88 105h29v18h19v29h-19v18H88v-18H69v-29h19z"/>
+<rect x="88" y="96" width="30" height="26" rx="7" fill="#29394b" stroke="#526276" stroke-width="1.5"/>
+<path d="M0 7V-6 M-6 0L0 -6L6 0" transform="translate(103,109) rotate(0)" stroke="#fffefa" stroke-width="2.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="61" y="124" width="30" height="26" rx="7" fill="#29394b" stroke="#526276" stroke-width="1.5"/>
+<path d="M0 7V-6 M-6 0L0 -6L6 0" transform="translate(76,137) rotate(-90)" stroke="#fffefa" stroke-width="2.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="115" y="124" width="30" height="26" rx="7" fill="#29394b" stroke="#526276" stroke-width="1.5"/>
+<path d="M0 7V-6 M-6 0L0 -6L6 0" transform="translate(130,137) rotate(90)" stroke="#fffefa" stroke-width="2.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="88" y="152" width="30" height="26" rx="7" fill="#29394b" stroke="#526276" stroke-width="1.5"/>
+<path d="M0 7V-6 M-6 0L0 -6L6 0" transform="translate(103,165) rotate(180)" stroke="#fffefa" stroke-width="2.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="429.5" y="81.5" width="53" height="35" rx="11" fill="#233041" stroke="#526276" stroke-width="1.6"/>
+<text x="456" y="99.5" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="18" fill="#fffefa">E/F</text>
+<text x="456" y="115" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="15" fill="#ffd381">F</text>
+<rect x="387.0" y="119.0" width="56" height="36" rx="11" fill="#233041" stroke="#526276" stroke-width="1.6"/>
+<text x="415" y="137.5" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="18" fill="#fffefa">G/R</text>
+<text x="415" y="153" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="15" fill="#ffd381">U</text>
+<rect x="469.0" y="119.0" width="58" height="36" rx="11" fill="#233041" stroke="#526276" stroke-width="1.6"/>
+<text x="498" y="137.5" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="18" fill="#fffefa">Ctrl</text>
+<text x="498" y="153" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="15" fill="#ffd381">X/O</text>
+<rect x="421.5" y="160.5" width="69" height="29" rx="11" fill="#233041" stroke="#526276" stroke-width="1.6"/>
+<text x="456" y="181.12" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="18" fill="#fffefa">Space</text>
+<circle cx="207" cy="180" r="46" fill="#18222e" stroke="#738397" stroke-width="2.2"/>
+<circle cx="207" cy="180" r="40" fill="#2e3c4d" stroke="#47596e" stroke-width="1.7"/>
+<text x="207" y="168" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="19" fill="#fffefa">WASD</text>
+<text x="207" y="185" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="13" fill="#ffd381">A/D · IJKL</text>
+<text x="207" y="202" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="15" fill="#fffefa">按 Shift</text>
+<text x="207" y="217" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="14" fill="#ffd381">E/G</text>
+<circle cx="353" cy="180" r="46" fill="#18222e" stroke="#738397" stroke-width="2.2"/>
+<circle cx="353" cy="180" r="40" fill="#2e3c4d" stroke="#47596e" stroke-width="1.7"/>
+<text x="353" y="178" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="20" fill="#fffefa">鼠标</text>
+<text x="353" y="201" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="16" fill="#fffefa">按 C</text>
+<circle cx="264" cy="140" r="1.6" fill="#8492a3"/>
+<circle cx="272" cy="140" r="1.6" fill="#8492a3"/>
+<circle cx="280" cy="140" r="1.6" fill="#8492a3"/>
+<circle cx="288" cy="140" r="1.6" fill="#8492a3"/>
+<circle cx="296" cy="140" r="1.6" fill="#8492a3"/>
+<circle cx="268" cy="145" r="1.6" fill="#8492a3"/>
+<circle cx="276" cy="145" r="1.6" fill="#8492a3"/>
+<circle cx="284" cy="145" r="1.6" fill="#8492a3"/>
+<circle cx="292" cy="145" r="1.6" fill="#8492a3"/>
+<rect x="264.5" y="164.5" width="31" height="21" rx="10.5" fill="#233041" stroke="#526276" stroke-width="1.6"/>
+<text x="280" y="179.42" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="13" fill="#fffefa">—</text>
+<rect x="271" y="194" width="18" height="4" rx="2" fill="#8b97a7" stroke="none" stroke-width="1"/>
+<rect x="60" y="230" width="440" height="62" rx="19" fill="#131e2b" stroke="#596878" stroke-width="1.8"/>
+<text x="148" y="255" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="19" fill="#fffefa">GTA VI  默认 1/3</text>
+<rect x="238" y="242" width="4" height="13" rx="2" fill="#fffefa" stroke="none" stroke-width="1"/>
+<text x="286" y="255" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="16" fill="#fffefa">徒步 / 瞄准</text>
+<rect x="350" y="242" width="4" height="13" rx="2" fill="#ffd381" stroke="none" stroke-width="1"/>
+<text x="416" y="255" text-anchor="middle" font-family="Microsoft YaHei" font-weight="700" font-size="16" fill="#ffd381">驾驶替换键</text>
+<text x="280" y="279" text-anchor="middle" font-family="Microsoft YaHei" font-weight="500" font-size="15" fill="#e2e7ed">中键 / F6 切换   ·   滚轮 ↕ = 十字键 ↕   ·   — 无映射</text>
+</svg>

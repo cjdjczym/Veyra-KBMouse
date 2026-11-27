@@ -2,6 +2,7 @@
 #pragma once
 
 #include "veyra/ui/Ps5KeyboardMouse.h"
+#include "veyra/ui/Ps5RawMouse.h"
 #include <mutex>
 
 namespace veyra::ui {
@@ -30,9 +31,14 @@ public:
         mapper_.reset();
     }
 
-    void move(int dx, int dy, HWND foregroundWindow) {
+    void rawMouse(const Ps5MouseReport& report, HWND foregroundWindow) {
         std::lock_guard lock(mutex_);
-        if (foreground(foregroundWindow)) mapper_.mouseMove(dx, dy);
+        if (!foreground(foregroundWindow)) return;
+        // A HID report can contain motion and a button edge together. Select
+        // the new camera mode before adding those counts to its accumulator.
+        if (report.aimDown) mapper_.mouseButton(3, true);
+        if (report.aimUp) mapper_.mouseButton(3, false);
+        if (report.dx || report.dy) mapper_.mouseMove(report.dx, report.dy);
     }
 
     struct Sample {

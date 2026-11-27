@@ -1643,7 +1643,8 @@ VPage {
                             glyph: "wand"
                             hue: Theme.accent
                             title: qsTr("NR 画面增强")
-                            summary: veyra.nrLayers.length > 0 ? veyra.nrLayers.length + qsTr(" 层依次处理 · 每层参数独立") : qsTr("未添加 NR 层")
+                            summary: !switchAvailable ? Support.reason(veyra, "nr")
+                                     : veyra.nrLayers.length > 0 ? veyra.nrLayers.length + qsTr(" 层依次处理 · 每层参数独立") : qsTr("未添加 NR 层")
                             // Master switch (field request 2026-10-02): every layer off
                             // at once; on again brings back the layers that were on.
                             enabledSwitch: veyra.nrLayers.length > 0

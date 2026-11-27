@@ -5,8 +5,6 @@
 
 namespace veyra::ui {
 namespace {
-using Move = std::function<void(int, int)>;
-
 LRESULT CALLBACK rawMouseProc(HWND window, UINT message, WPARAM wp, LPARAM lp) {
     if (message == WM_NCCREATE) {
         const auto* create = reinterpret_cast<const CREATESTRUCTW*>(lp);
@@ -17,9 +15,11 @@ LRESULT CALLBACK rawMouseProc(HWND window, UINT message, WPARAM wp, LPARAM lp) {
         if (GetRawInputData(reinterpret_cast<HRAWINPUT>(lp), RID_INPUT, &input, &size,
                             sizeof(RAWINPUTHEADER)) == sizeof(input) && input.header.dwType == RIM_TYPEMOUSE) {
             const auto& mouse = input.data.mouse;
-            if (!(mouse.usFlags & MOUSE_MOVE_ABSOLUTE) && (mouse.lLastX || mouse.lLastY)) {
-                const auto* move = reinterpret_cast<Move*>(GetWindowLongPtrW(window, GWLP_USERDATA));
-                (*move)(mouse.lLastX, mouse.lLastY);
+            const bool swapped = mouse.usButtonFlags && GetSystemMetrics(SM_SWAPBUTTON);
+            const auto report = Ps5MouseReport::decode(mouse, swapped);
+            if (report.dx || report.dy || report.aimDown || report.aimUp) {
+                const auto* handle = reinterpret_cast<Ps5RawMouse::Handler*>(GetWindowLongPtrW(window, GWLP_USERDATA));
+                (*handle)(report);
             }
         }
     } else if (message == WM_DESTROY) {
@@ -30,10 +30,10 @@ LRESULT CALLBACK rawMouseProc(HWND window, UINT message, WPARAM wp, LPARAM lp) {
 }
 }
 
-bool Ps5RawMouse::start(Move move) {
+bool Ps5RawMouse::start(Handler handle) {
     std::promise<HWND> ready;
     auto result = ready.get_future();
-    worker_ = std::thread([ready = std::move(ready), move = std::move(move)]() mutable {
+    worker_ = std::thread([ready = std::move(ready), handle = std::move(handle)]() mutable {
         WNDCLASSW cls{};
         cls.lpfnWndProc = rawMouseProc;
         cls.hInstance = GetModuleHandleW(nullptr);
@@ -43,7 +43,7 @@ bool Ps5RawMouse::start(Move move) {
             return;
         }
         const auto window = CreateWindowExW(0, cls.lpszClassName, L"", 0, 0, 0, 0, 0,
-                                            HWND_MESSAGE, nullptr, cls.hInstance, &move);
+                                            HWND_MESSAGE, nullptr, cls.hInstance, &handle);
         RAWINPUTDEVICE mouse{0x01, 0x02, RIDEV_INPUTSINK, window};
         if (!window || !RegisterRawInputDevices(&mouse, 1, sizeof(mouse))) {
             if (window) DestroyWindow(window);

@@ -236,7 +236,9 @@ bool QmlPlayerBridge::ps5KeyboardMouseReady() const {
 }
 QVariantMap QmlPlayerBridge::ps5MouseDefaults() const {
 #ifdef VEYRA_ENABLE_REMOTEPLAY
-    return {{QStringLiteral("lookSpeed"), Ps5MouseDefaults::lookSpeed},
+    return {{QStringLiteral("minSpeed"), Ps5MouseDefaults::minSpeed},
+            {QStringLiteral("maxSpeed"), Ps5MouseDefaults::maxSpeed},
+            {QStringLiteral("lookSpeed"), Ps5MouseDefaults::lookSpeed},
             {QStringLiteral("aimSpeed"), Ps5MouseDefaults::aimSpeed},
             {QStringLiteral("startPercent"), Ps5MouseDefaults::startPercent},
             {QStringLiteral("precisionSmoothing"), Ps5MouseDefaults::precisionSmoothing}};

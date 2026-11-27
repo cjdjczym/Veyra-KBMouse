@@ -37,13 +37,13 @@ DialogLayer {
                 id: ps5LookSpeed
                 objectName: "ps5-mouse-look-speed"
                 implicitWidth: 190
-                from: 50
-                to: 300
+                from: mouseSettings.defaults.minSpeed ?? 50
+                to: mouseSettings.defaults.maxSpeed ?? 1000
                 stepSize: 5
-                value: veyra.preferences.ps5MouseLookSpeed ?? mouseSettings.defaults.lookSpeed ?? 100
+                value: veyra.preferences.ps5MouseLookSpeed ?? defaultValue
                 valueFromModel: true
                 resettable: true
-                defaultValue: mouseSettings.defaults.lookSpeed ?? 100
+                defaultValue: mouseSettings.defaults.lookSpeed ?? 500
                 live: false
                 onMoved: value => veyra.setPreference("ps5MouseLookSpeed", Math.round(value))
             }
@@ -56,13 +56,13 @@ DialogLayer {
                 id: ps5AimSpeed
                 objectName: "ps5-mouse-aim-speed"
                 implicitWidth: 190
-                from: 50
-                to: 300
+                from: mouseSettings.defaults.minSpeed ?? 50
+                to: mouseSettings.defaults.maxSpeed ?? 1000
                 stepSize: 5
-                value: veyra.preferences.ps5MouseAimSpeed ?? mouseSettings.defaults.aimSpeed ?? 100
+                value: veyra.preferences.ps5MouseAimSpeed ?? defaultValue
                 valueFromModel: true
                 resettable: true
-                defaultValue: mouseSettings.defaults.aimSpeed ?? 100
+                defaultValue: mouseSettings.defaults.aimSpeed ?? 500
                 live: false
                 onMoved: value => veyra.setPreference("ps5MouseAimSpeed", Math.round(value))
             }

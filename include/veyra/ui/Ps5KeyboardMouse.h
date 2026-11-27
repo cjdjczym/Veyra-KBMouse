@@ -137,10 +137,12 @@ public:
     }
 
     void setLookSpeedPercent(int percent) {
-        lookSpeedPercent_ = std::clamp(percent, 50, 300);
+        lookSpeedPercent_ = std::clamp(percent, Ps5MouseDefaults::minSpeed, Ps5MouseDefaults::maxSpeed);
     }
 
-    void setAimSpeedPercent(int percent) { aimSpeedPercent_ = std::clamp(percent, 50, 300); }
+    void setAimSpeedPercent(int percent) {
+        aimSpeedPercent_ = std::clamp(percent, Ps5MouseDefaults::minSpeed, Ps5MouseDefaults::maxSpeed);
+    }
     void setPrecisionSmoothing(bool enabled) { smoothPrecision_ = enabled; }
 
     void setControlScheme(ControlScheme scheme) {
@@ -421,8 +423,8 @@ private:
     double dy_ = 0;
     double lastLookSeconds_ = 0.008;
     double startDeflection_ = 0.14;
-    int lookSpeedPercent_ = 100;
-    int aimSpeedPercent_ = 100;
+    int lookSpeedPercent_ = Ps5MouseDefaults::lookSpeed;
+    int aimSpeedPercent_ = Ps5MouseDefaults::aimSpeed;
     bool smoothPrecision_ = true;
     double radioHoldSeconds_ = 0.0;
     double loadoutHoldSeconds_ = 0.0;

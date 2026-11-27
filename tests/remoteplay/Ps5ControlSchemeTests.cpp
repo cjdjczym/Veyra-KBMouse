@@ -83,6 +83,34 @@ void checkBindings(Scheme scheme) {
     expectTap(mapper, VK_SPACE, jump);
 }
 
+void checkMouseGain() {
+    for (bool aiming : {false, true}) {
+        Mapper mapper;
+        mapper.mouseButton(3, aiming);
+        const auto travel = [&] {
+            Mapper::MouseMotion motion;
+            mapper.mouseMove(1, 0);
+            mapper.sample(tick, &motion);
+            return motion.lookDelta.value().xTravel;
+        };
+        const auto set = [&](int value) {
+            if (aiming) mapper.setAimSpeedPercent(value);
+            else mapper.setLookSpeedPercent(value);
+        };
+        const double defaultTravel = travel();
+        set(500);
+        require(travel() == defaultTravel, "new profiles must start at 500 percent");
+        set(300);
+        require(std::abs(travel() / defaultTravel - .6) < 1e-9, "legacy gain changed");
+        set(1000);
+        require(travel() == 2 * defaultTravel, "gain stopped below 1000 percent");
+        set(1001);
+        require(travel() == 2 * defaultTravel, "upper gain bound ignored");
+        set(0);
+        require(std::abs(travel() / defaultTravel - .1) < 1e-9, "lower gain bound ignored");
+    }
+}
+
 void checkChangingScheme() {
     Mapper mapper;
     expectTap(mapper, VK_SPACE, Pad::Square); // Existing profiles without a scheme.
@@ -139,6 +167,7 @@ int main() {
         checkBindings(Scheme::Classic);
         checkBindings(Scheme::Default);
         checkChangingScheme();
+        checkMouseGain();
         checkVehicleEntryAndExit();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

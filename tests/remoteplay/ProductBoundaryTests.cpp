@@ -141,7 +141,7 @@ static void independentMouseCapture() {
         return HWND{};
     };
     for (int cycle = 0; cycle < 2; ++cycle) {
-        require(receiver.start([](int, int) {}), "raw mouse registration failed");
+        require(receiver.start([](const ui::Ps5MouseReport&) {}), "raw mouse registration failed");
         HWND target = rawTarget();
         require(target && GetWindowThreadProcessId(target, nullptr) != GetCurrentThreadId(),
                 "raw input is still routed to the GUI thread");
@@ -169,7 +169,7 @@ static void independentMouseCapture() {
         });
         remoteplay::HostTime now = 10'000'000;
         const auto tick = [&](int dx) {
-            for (int i = 0; i < 4; ++i) input.move(dx, 0, foreground);
+            for (int i = 0; i < 4; ++i) input.rawMouse({dx, 0}, foreground);
             now += remoteplay::MouseLookSender::tick;
             return session.takeControllerLocked(now);
         };
@@ -205,13 +205,49 @@ static void independentMouseCapture() {
     remoteplay::HostTime now = 10'000'000;
     stalled.guiPoll(now);
     for (int i = 0; i < 30; ++i) {
-        stalled.move(4, 0, window);
+        stalled.rawMouse({4, 0}, window);
         now += remoteplay::MouseLookSender::tick;
         const auto s = stalled.sample(generation, now, window, [](unsigned) { return false; });
         require(s.motion.x == 4, "stale keyboard release interrupted raw motion");
         require((s.pad.leftY != 0) == (i < 24), "lost key-up stuck during GUI stall");
     }
-    std::cout << "PS5_MOUSE_CAPTURE raw_thread=separate continuous=1600 neutral=0 stop/reverse/focus/release=pass\n";
+    // No GUI event or poll between any of these reports and the session samples.
+    for (const bool swapped : {false, true}) {
+        ui::Ps5CaptureState input;
+        const auto id = input.begin(window);
+        auto time = now;
+        RemotePlaySessionSource session;
+        ui::Ps5CaptureState::Sample captured;
+        session.setControllerSampler([&](remoteplay::HostTime t) {
+            captured = input.sample(id, t, window);
+            return remoteplay::ControllerSample{captured.pad, captured.motion.lookDelta};
+        });
+        const auto sample = [&] { return session.takeControllerLocked(time += remoteplay::MouseLookSender::tick); };
+        RAWMOUSE raw{};
+        raw.usButtonFlags = swapped ? RI_MOUSE_LEFT_BUTTON_DOWN : RI_MOUSE_RIGHT_BUTTON_DOWN;
+        raw.lLastX = 3;
+        input.rawMouse(ui::Ps5MouseReport::decode(raw, swapped), window);
+        auto pad = sample();
+        require(pad.l2 == 255 && pad.rightX > 0 && captured.motion.x == 3 &&
+                captured.motion.lookDelta->mode == remoteplay::MouseLookMode::Aim,
+                "aim edge and motion did not reach the same controller tick");
+        raw.usButtonFlags = swapped ? RI_MOUSE_LEFT_BUTTON_UP : RI_MOUSE_RIGHT_BUTTON_UP;
+        raw.lLastX = -2;
+        input.rawMouse(ui::Ps5MouseReport::decode(raw, swapped), window);
+        pad = sample();
+        require(!pad.l2 && pad.rightX < 0 && captured.motion.x == -2 &&
+                captured.motion.lookDelta->mode == remoteplay::MouseLookMode::OnFoot,
+                "releasing aim did not restore free look on the next tick");
+        raw.usFlags = MOUSE_MOVE_ABSOLUTE;
+        raw.usButtonFlags = swapped ? RI_MOUSE_LEFT_BUTTON_DOWN : RI_MOUSE_RIGHT_BUTTON_DOWN;
+        input.rawMouse(ui::Ps5MouseReport::decode(raw, swapped), window);
+        input.rawMouse({.aimUp = true}, window);
+        pad = sample();
+        require(pad.l2 == 255 && captured.motion.x == 0 && !sample().l2, "short raw tap lost or absolute motion leaked");
+        input.rawMouse({.aimDown = true}, nullptr);
+        require(!sample().l2, "unfocused mouse rearmed aim");
+    }
+    std::cout << "PS5_MOUSE_CAPTURE raw_thread=separate aim_edges=pass continuous=1600 neutral=0 stop/reverse/focus/release=pass\n";
 }
 
 static void mouseLookDispatch() {
@@ -330,6 +366,7 @@ static void mouseLookDispatch() {
         RemotePlaySessionSource session;
         ui::Ps5KeyboardMouse mouse;
         mouse.setMouseStartPercent(0);
+        mouse.setAimSpeedPercent(100); // Reference gain for the one-count stick bounds below.
         remoteplay::MouseLookDelta aim;
         aim.mode = remoteplay::MouseLookMode::Aim;
         const double oneCountRate = .0003625 / .008;

@@ -79,8 +79,13 @@ void Ps5InputCapture::setLocalShortcuts(const QVariantMap& shortcuts) {
 }
 
 bool Ps5InputCapture::startRawMouse(HWND window) {
-    if (!rawMouse_.start([this](int dx, int dy) { keyboardMouse_.move(dx, dy, GetForegroundWindow()); })) return false;
     generation_ = keyboardMouse_.begin(window);
+    if (!rawMouse_.start([this](const Ps5MouseReport& report) {
+        keyboardMouse_.rawMouse(report, GetForegroundWindow());
+    })) {
+        keyboardMouse_.end();
+        return false;
+    }
     return true;
 }
 
@@ -90,7 +95,7 @@ void Ps5InputCapture::stopRawMouse() {
 }
 
 void Ps5InputCapture::captureStarted() {
-    veyra::log::info("remoteplay-input", "PS5 mouse capture rawInput=worker sampleClock=session");
+    veyra::log::info("remoteplay-input", "PS5 mouse capture rawInput=worker aimButton=raw sampleClock=session");
     touchpadRegistered_ = registerTouchpadThread(true);
     touchpadClickSeen_ = false;
     veyra::log::info("remoteplay-input", touchpadRegistered_ ? "touchpad source detection enabled"
@@ -107,6 +112,16 @@ void Ps5InputCapture::captureEnded() {
 
 bool Ps5InputCapture::filterInput(const MSG& msg, qintptr* result) {
     switch (msg.message) {
+    case WM_RBUTTONDOWN: case WM_RBUTTONDBLCLK: case WM_RBUTTONUP: {
+        // The worker already owns hardware mouse edges. Replaying their
+        // legacy messages after a busy GUI frame can briefly re-enter aim.
+        INPUT_MESSAGE_SOURCE source{};
+        if (GetCurrentInputMessageSource(&source) &&
+            (source.deviceType == IMDT_TOUCHPAD || source.deviceType == IMDT_TOUCH ||
+             source.deviceType == IMDT_PEN || source.originId == IMO_INJECTED)) break;
+        if (result) *result = 0;
+        return true;
+    }
     case WM_POINTERDOWN: case WM_POINTERUP: case WM_POINTERUPDATE:
     case WM_POINTERENTER: case WM_POINTERLEAVE: {
         POINTER_INPUT_TYPE type{};

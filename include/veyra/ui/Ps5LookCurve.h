@@ -8,8 +8,10 @@ namespace veyra::ui {
 using Ps5LookCurve = remoteplay::MouseLookCurve;
 
 struct Ps5MouseDefaults {
-    static constexpr int lookSpeed = 300;
-    static constexpr int aimSpeed = 145;
+    static constexpr int minSpeed = 50;
+    static constexpr int maxSpeed = 1000;
+    static constexpr int lookSpeed = 500;
+    static constexpr int aimSpeed = 500;
     static constexpr int startPercent = 0;
     static constexpr bool precisionSmoothing = true;
     static constexpr Ps5LookCurve lookCurve{

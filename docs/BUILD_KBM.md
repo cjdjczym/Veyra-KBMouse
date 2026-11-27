@@ -22,9 +22,13 @@ Xbox video and audio need libdatachannel with WebSocket and SRTP support. With v
 
 Build `veyra_qml_ui`, `veyra_portable_launcher` and `veyra_update_worker`. Deploy the QML files and shaders next to the player. Run `windeployqt` from the same Qt installation as the one used to build. See the package manifest for the shipped runtime inventory and corresponding source locations.
 
+For an NVIDIA portable build with NR, enable `VEYRA_ENABLE_EXPERIMENTAL_DLSSNR` at configure time. Before hashing the finished package, run `python scripts/stage-kbm-nvidia-nr.py <official-zip> <staged-versions/2.2.1>` with Python 3.11 or later. It verifies and stages the Community SF and NVIDIA RTX 50 model libraries and Veyra's NGX project configuration against the upstream manifests. Use the NVIDIA portable ZIP from [Veyra 2.2.1](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.1).
+
 For the installer, run `scripts/package-windows-installer.py --kbm --artifact-root <output-root>` with the staged vendor payload, build directory, Inno Setup compiler, output directory, work directory and log. The two GPU editions each have a separate installation ID. The portable folder uses the same launcher and keeps its versioned payload under `versions/2.2.1`.
 
 The in-app update button opens this fork's release page for manual downloads. The Windows installers are unsigned.
+
+The Default NR v2 portable edition seeds `runtime_local/user-data-2.0.0/qml-preferences.v1.json` with `{"ps5ControlScheme":"default"}` in the new package and ships the compact controller card at its root. Existing preference files retain their saved scheme and mouse gains.
 
 ## Test the GTA VI control schemes
 

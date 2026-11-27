@@ -5,6 +5,7 @@
 #include "veyra/gfx/AmfFrcBackend.h"
 #include "veyra/gfx/RifeDmlBackend.h"
 #include "veyra/ui/UpdateChecker.h"
+#include "veyra/ui/Ps5LookCurve.h"
 
 namespace veyra::ui {
 // --- shell preferences -------------------------------------------------------
@@ -207,8 +208,8 @@ bool QmlPlayerBridge::setPreference(const QString& key, const QVariant& value) {
         // Network sources (#48): seconds to collect before the first picture; -1 follows the buffer level.
         {"networkPrebuffer", {-1, 60}},
         {"networkTimeshift", {0, 600}},
-        {"ps5MouseLookSpeed", {50, 300}},
-        {"ps5MouseAimSpeed", {50, 300}},
+        {"ps5MouseLookSpeed", {Ps5MouseDefaults::minSpeed, Ps5MouseDefaults::maxSpeed}},
+        {"ps5MouseAimSpeed", {Ps5MouseDefaults::minSpeed, Ps5MouseDefaults::maxSpeed}},
         {"ps5MouseStartPercent", {0, 30}},
         // Live recording: the target bitrate for the file, and the frame rate
         // cap (0 keeps the presented rate).
